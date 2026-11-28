@@ -152,6 +152,39 @@
         }
         .city-opt-name { font-size: 0.74rem; font-weight: 800; }
         .city-opt-prov { font-size: 0.62rem; color: var(--text-muted); font-weight: 700; }
+
+        /* ENLACE Y MODAL LEGAL */
+        .legal-footer-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.66rem;
+            font-weight: 700;
+            text-align: center;
+            cursor: pointer;
+            padding: 2px 4px;
+            text-decoration: underline;
+            width: 100%;
+        }
+        .legal-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 0.72rem;
+            line-height: 1.45;
+            color: #e2e8f0;
+            max-height: 52dvh;
+            overflow-y: auto;
+            padding-right: 2px;
+        }
+        .legal-list li {
+            background: rgba(255, 255, 255, 0.03);
+            border-left: 3px solid var(--accent);
+            padding: 7px 9px;
+            border-radius: 0 8px 8px 0;
+        }
+        .legal-list strong { color: #fff; }
     </style>
 </head>
 <body class="passenger-body">
@@ -280,6 +313,10 @@
             <button type="button" id="btn-request-ride" class="btn btn-accent" disabled>
                 🏍️ PEDIR MOTO AHORA
             </button>
+
+            <button type="button" id="btn-open-legal" class="legal-footer-btn">
+                ⚖️ Términos, Condiciones y Política de Privacidad
+            </button>
         </div>
 
         <!-- MODO 2: VIAJE ACTIVO + RASTREO + SEGURIDAD -->
@@ -297,7 +334,7 @@
             <div id="assigned-driver-card" class="driver-card-live" style="display: none;">
                 <div>
                     <div style="font-size: 0.65rem; color: var(--text-muted); font-weight: 700;">
-                        CONDUCTOR VERIFICADO
+                        CONDUCTOR INDEPENDIENTE
                         <span class="rating-pill" id="drv-rating-pill">⭐ 5.0</span>
                     </div>
                     <div style="font-size: 0.92rem; font-weight: 900;" id="drv-name">—</div>
@@ -325,7 +362,7 @@
             </div>
 
             <div class="helmet-note" id="active-safety-note">
-                🛡️ El conductor lleva casco adicional reglamentario. Mostrale tu PIN al subir.
+                🛡️ Verificá patente, identidad y uso obligatorio de casco antes de subir. Mostrale tu PIN al iniciar.
             </div>
 
             <div style="display: flex; justify-content: space-between; font-size: 0.74rem; color: var(--text-muted); padding: 0 4px;">
@@ -338,6 +375,44 @@
             </button>
         </div>
     </section>
+
+    <!-- MODAL TÉRMINOS, CONDICIONES Y PRIVACIDAD (PASAJERO) -->
+    <div id="legal-modal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <div class="panel-title">
+                <span>⚖️ Términos y Privacidad</span>
+                <button type="button" id="btn-close-legal" class="mode-switch-link">✕</button>
+            </div>
+            <p style="font-size: 0.7rem; color: var(--text-muted); line-height: 1.4;">
+                Antes de realizar tu primer pedido, leé y aceptá las condiciones de uso de MotoYa:
+            </p>
+            <ul class="legal-list">
+                <li>
+                    <strong>💻 Intermediación Tecnológica:</strong>
+                    MotoYa es exclusivamente una plataforma digital que conecta a usuarios con conductores y cadetes independientes. MotoYa no presta servicios de transporte, no es propietaria de los vehículos ni mantiene relación laboral con los conductores.
+                </li>
+                <li>
+                    <strong>🛡️ Responsabilidad y Seguridad:</strong>
+                    Cada conductor independiente es único responsable de contar con licencia vigente, seguro, habilitaciones aplicables y respetar las normas de tránsito. Como usuario, te comprometés a verificar la patente, identidad y PIN antes de subir y a usar siempre el casco (en moto) o cinturón de seguridad (en auto).
+                </li>
+                <li>
+                    <strong>📦 Reglas para Envíos de Paquetes:</strong>
+                    Queda estrictamente prohibido enviar sustancias ilegales, armas, inflamables, objetos peligrosos o valores no declarados. El usuario remitente asume total responsabilidad sobre el contenido y el peso declarado del paquete.
+                </li>
+                <li>
+                    <strong>💳 Tarifas y Pagos Directos:</strong>
+                    El precio mostrado en la app es una tarifa sugerida según distancia y modalidad, que se abona directamente al conductor en efectivo o transferencia.
+                </li>
+                <li>
+                    <strong>🔒 Privacidad y Datos Personales (Ley 25.326):</strong>
+                    Tu nombre, número de WhatsApp y puntos de origen/destino se utilizan únicamente para coordinar el traslado o envío solicitado. Podés pedir la eliminación de tus datos en cualquier momento contactando a la administración.
+                </li>
+            </ul>
+            <button type="button" id="btn-accept-legal" class="btn btn-green">
+                ✅ LEÍ Y ACEPTO LOS TÉRMINOS
+            </button>
+        </div>
+    </div>
 
     <!-- MODAL SELECTOR DE LOCALIDAD / DOMICILIO -->
     <div id="city-modal" class="modal-overlay hidden">
@@ -405,8 +480,57 @@
             haversineKm, escHtml, formatHoraFecha
         } from "./firebase-config.js";
 
+        const PASSENGER_TERMS_KEY = "motoya_p_terms_v1";
+        let pendingSubmitAfterLegal = false;
+
         document.getElementById("passenger-name").value = localStorage.getItem("motoya_p_name") || "";
         document.getElementById("passenger-phone").value = localStorage.getItem("motoya_p_phone") || "";
+
+        function hasAcceptedPassengerTerms() {
+            return Boolean(localStorage.getItem(PASSENGER_TERMS_KEY));
+        }
+
+        function updateLegalFooterLabel() {
+            const btn = document.getElementById("btn-open-legal");
+            btn.textContent = hasAcceptedPassengerTerms()
+                ? "✅ Términos aceptados · Ver Aviso Legal y Privacidad"
+                : "⚖️ Términos, Condiciones y Política de Privacidad";
+        }
+        updateLegalFooterLabel();
+
+        function openLegalModal(forSubmit = false) {
+            pendingSubmitAfterLegal = forSubmit;
+            const acceptBtn = document.getElementById("btn-accept-legal");
+            if (forSubmit) {
+                acceptBtn.textContent = "✅ ACEPTO Y ENVIAR PEDIDO";
+            } else {
+                acceptBtn.textContent = hasAcceptedPassengerTerms() ? "ENTENDIDO" : "✅ LEÍ Y ACEPTO LOS TÉRMINOS";
+            }
+            document.getElementById("legal-modal").classList.remove("hidden");
+        }
+
+        document.getElementById("btn-open-legal").addEventListener("click", () => openLegalModal(false));
+        document.getElementById("btn-close-legal").addEventListener("click", () => {
+            pendingSubmitAfterLegal = false;
+            document.getElementById("legal-modal").classList.add("hidden");
+        });
+        document.getElementById("legal-modal").addEventListener("click", (e) => {
+            if (e.target.id === "legal-modal") {
+                pendingSubmitAfterLegal = false;
+                document.getElementById("legal-modal").classList.add("hidden");
+            }
+        });
+        document.getElementById("btn-accept-legal").addEventListener("click", () => {
+            if (!hasAcceptedPassengerTerms()) {
+                localStorage.setItem(PASSENGER_TERMS_KEY, String(Date.now()));
+                updateLegalFooterLabel();
+            }
+            document.getElementById("legal-modal").classList.add("hidden");
+            if (pendingSubmitAfterLegal) {
+                pendingSubmitAfterLegal = false;
+                submitRideRequest();
+            }
+        });
 
         function loadSavedCity() {
             try {
@@ -425,8 +549,8 @@
         let allFirebasePlaces = null;
         let currentPlaces = [];
 
-        let serviceType = "ride";        // 'ride' | 'delivery'
-        let vehicleType = "moto";        // 'moto' | 'auto'
+        let serviceType = "ride";         // 'ride' | 'delivery'
+        let vehicleType = "moto";         // 'moto' | 'auto'
         let deliveryVehicleType = "moto"; // 'moto' | 'auto' dentro del modo Envío
         let stopEnabled = false;
         let scheduleEnabled = false;
@@ -1113,7 +1237,7 @@
             selectedPayment = opt.dataset.pay;
         });
 
-        document.getElementById("btn-request-ride").addEventListener("click", async () => {
+        async function submitRideRequest() {
             if (!destPoint || !currentFareInfo) return;
 
             const name = document.getElementById("passenger-name").value.trim();
@@ -1144,6 +1268,11 @@
                 return;
             }
 
+            if (!hasAcceptedPassengerTerms()) {
+                openLegalModal(true);
+                return;
+            }
+
             localStorage.setItem("motoya_p_name", name);
             localStorage.setItem("motoya_p_phone", phone);
 
@@ -1162,6 +1291,8 @@
                     packageWeightKg: serviceType === "delivery" ? Math.round(pkgWeightNum * 10) / 10 : null,
                     passengerName: name,
                     passengerPhone: phone,
+                    passengerTermsVersion: "v1-legal",
+                    passengerTermsAcceptedAt: Number(localStorage.getItem(PASSENGER_TERMS_KEY) || Date.now()),
                     origin: originPoint,
                     stop: stopEnabled && stopPoint ? stopPoint : null,
                     destination: destPoint,
@@ -1191,7 +1322,9 @@
                 btn.disabled = false;
                 updateRequestButtonText();
             }
-        });
+        }
+
+        document.getElementById("btn-request-ride").addEventListener("click", submitRideRequest);
 
         function listenToActiveRide(rideId) {
             if (unsubscribeRide) unsubscribeRide();
@@ -1226,8 +1359,8 @@
                     ride.serviceType === "delivery"
                         ? `📦 Paquete: ${ride.packageNotes || ""}${weightTxt}. Entregale el PIN al conductor al retirar.`
                         : isAuto
-                            ? "🛡️ Vehículo verificado. Mostrale tu PIN al conductor al subir."
-                            : "🛡️ El conductor lleva casco adicional reglamentario. Mostrale tu PIN al subir.";
+                            ? "🛡️ Verificá patente e identidad antes de subir y usá cinturón de seguridad. Mostrale tu PIN."
+                            : "🛡️ Verificá patente, identidad y uso obligatorio de casco antes de subir. Mostrale tu PIN.";
 
                 if (ride.driverLocation && ride.driverLocation.lat && ride.driverLocation.lng) {
                     const { lat, lng } = ride.driverLocation;
