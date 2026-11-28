@@ -363,7 +363,7 @@
         }
         .btn-copy-alias:active { transform: scale(0.95); }
 
-        /* REGLAS Y CONDICIONES */
+        /* REGLAS, CONDICIONES Y DECLARACIÓN JURADA */
         .rules-card {
             background: #0d131a;
             border: 1.5px solid var(--accent);
@@ -379,15 +379,24 @@
             display: flex;
             flex-direction: column;
             gap: 8px;
-            font-size: 0.73rem;
-            line-height: 1.46;
+            font-size: 0.72rem;
+            line-height: 1.45;
             color: #e2e8f0;
+        }
+        .rules-list.modal-scroll {
+            max-height: 56dvh;
+            overflow-y: auto;
+            padding-right: 2px;
         }
         .rules-list li {
             background: rgba(255, 255, 255, 0.03);
             border-left: 3px solid var(--accent);
             padding: 7px 9px;
             border-radius: 0 8px 8px 0;
+        }
+        .rules-list li.rule-legal {
+            border-left-color: #3b82f6;
+            background: rgba(59, 130, 246, 0.08);
         }
         .rules-list li.rule-danger {
             border-left-color: var(--red);
@@ -403,8 +412,8 @@
             border: 1.5px solid var(--border);
             border-radius: 10px;
             padding: 11px;
-            font-size: 0.73rem;
-            line-height: 1.4;
+            font-size: 0.72rem;
+            line-height: 1.42;
             color: #f8fafc;
             font-weight: 700;
             cursor: pointer;
@@ -453,7 +462,7 @@
             </button>
         </div>
         <div class="topbar-actions">
-            <button type="button" id="btn-open-rules-modal" class="mode-switch-link" title="Ver reglas">📜 Reglas</button>
+            <button type="button" id="btn-open-rules-modal" class="mode-switch-link" title="Ver reglas y términos">⚖️ Legal</button>
             <a href="index.html" class="mode-switch-link">🧍 Pasajero</a>
         </div>
     </header>
@@ -478,7 +487,7 @@
 
         <!-- REGISTRO / PERFIL DEL CONDUCTOR -->
         <section id="driver-setup-card" class="panel-card">
-            <div class="panel-title">🏍️ Registro de Conductor</div>
+            <div class="panel-title">🏍️ Registro de Conductor Independiente</div>
             <p style="font-size: 0.73rem; color: var(--text-muted); line-height: 1.45;">
                 Elegí tu localidad, tu vehículo (Moto o Auto), completá tus datos reales y adjuntá frente y dorso de tu DNI.
             </p>
@@ -516,7 +525,7 @@
                     <span id="dni-existing-badge" class="tag-badge pkg" style="display: none;">✅ Ya cargado</span>
                 </div>
                 <p style="font-size: 0.68rem; color: var(--text-muted); line-height: 1.35;">
-                    Sacá una foto clara y legible de ambos lados. Nadie fuera de administración puede ver estas imágenes.
+                    Sacá una foto clara y legible de ambos lados. Se usan únicamente para verificar tu identidad (Ley 25.326) y pueden ser eliminadas por la administración una vez aprobada tu cuenta.
                 </p>
 
                 <div class="dni-upload-grid">
@@ -542,29 +551,37 @@
                 </div>
             </div>
 
-            <!-- REGLAS, CONDICIONES Y CONSECUENCIAS -->
+            <!-- REGLAS, CONDICIONES Y DECLARACIÓN JURADA LEGAL -->
             <div class="rules-card">
-                <div class="rules-card-title">📜 Reglas, Condiciones y Consecuencias</div>
+                <div class="rules-card-title">⚖️ Términos, Reglas y Declaración Jurada</div>
                 <ul class="rules-list">
-                    <li>
-                        <strong>💰 Comisión de Administración (<span class="dyn-admin-pct">15</span>%):</strong>
-                        De cada viaje o envío completado, vos te quedás con el <strong><span class="dyn-driver-pct">85</span>%</strong> y el <strong><span class="dyn-admin-pct">15</span>%</strong> corresponde a la administración de MotoYa.
+                    <li class="rule-legal">
+                        <strong>💻 Autonomía e Intermediación (Sin relación laboral):</strong>
+                        MotoYa es únicamente una plataforma tecnológica de intermediación. Al registrarte declarás actuar como prestador independiente, con vehículo propio, sin relación de dependencia ni subordinación laboral, eligiendo libremente cuándo conectarte y qué pedidos aceptar.
+                    </li>
+                    <li class="rule-legal">
+                        <strong>🪪 Documentación, Licencia y Seguro Vigentes:</strong>
+                        Declarás bajo juramento contar con licencia de conducir habilitante, cédula del vehículo, verificación técnica si corresponde, seguro obligatorio vigente acorde a la actividad y cualquier habilitación municipal exigible en tu localidad.
+                    </li>
+                    <li class="rule-legal">
+                        <strong>🛡️ Responsabilidad Exclusiva e Indemnidad:</strong>
+                        Asumís exclusiva responsabilidad civil, penal, administrativa, tributaria y de tránsito por accidentes, daños a pasajeros, paquetes o terceros, multas o retenciones del vehículo, manteniendo totalmente indemne a MotoYa y su administración.
                     </li>
                     <li>
-                        <strong>📅 Plazo de Pago y Tope Automático:</strong>
-                        La comisión acumulada se rinde <strong class="dyn-pay-day">Todos los lunes</strong><span class="dyn-debt-rule-clause"> o al alcanzar el tope de <strong class="dyn-max-debt">$10.000</strong> pendientes (si llegás al tope antes del cierre, la app se pausa automáticamente hasta que transfieras y se confirme el pago)</span>.
+                        <strong>💰 Uso de Plataforma (<span class="dyn-admin-pct">15</span>%) y Plazo de Pago:</strong>
+                        Por el uso del software corresponde el <strong><span class="dyn-admin-pct">15</span>%</strong> de cada pedido completado (vos te quedás con el <strong><span class="dyn-driver-pct">85</span>%</strong>). Se rinde <strong class="dyn-pay-day">Todos los lunes</strong><span class="dyn-debt-rule-clause"> o al alcanzar el tope de <strong class="dyn-max-debt">$10.000</strong> pendientes (la app se pausa automáticamente hasta confirmar el pago)</span>.
                     </li>
                     <li>
-                        <strong>🤝 Respeto Obligatorio al Cliente:</strong>
-                        Todos merecemos respeto. Debés dirigirte siempre con educación, amabilidad y paciencia a cada pasajero o cliente, sin excepciones.
+                        <strong>🤝 Respeto, Seguridad y Envíos Prohibidos:</strong>
+                        Trato siempre respetuoso y honesto con cada cliente, tarifa exacta de la app, uso obligatorio de cascos (moto) o cinturones (auto) y prohibición estricta de trasladar sustancias ilegales, armas o elementos peligrosos.
                     </li>
-                    <li>
-                        <strong>🛡️ Seguridad y Honestidad:</strong>
-                        Circulá con documentación y elementos de seguridad reglamentarios (cascos en moto / cinturones en auto), respetá la tarifa exacta de la app y cumplí con los pedidos aceptados.
+                    <li class="rule-legal">
+                        <strong>🔒 Privacidad y Datos del DNI (Ley 25.326):</strong>
+                        Prestás consentimiento expreso para que tus datos y fotos de DNI sean tratados por la administración únicamente para validar tu identidad y prevenir fraudes. Podés solicitar su eliminación al darte de baja.
                     </li>
                     <li class="rule-danger">
                         <strong>⛔ Consecuencias (Suspensión o Bloqueo):</strong>
-                        Si <strong>no pagás la comisión en término</strong>, si <strong>faltás el respeto a un cliente</strong>, cobrás de más o incumplís estas normas, la administración puede <strong>suspender o bloquear tu cuenta de forma inmediata y definitiva</strong>.
+                        El incumplimiento de cualquiera de estas normas, la falta de pago en término, datos falsos o faltarle el respeto a un cliente faculta a la administración a <strong>suspender o bloquear tu cuenta de forma inmediata y definitiva</strong>.
                     </li>
                 </ul>
             </div>
@@ -574,9 +591,9 @@
                 <span class="custom-check-box" id="rules-check-icon"></span>
                 <span>
                     <strong id="rules-check-hint" style="color: var(--accent-bright); display: block; margin-bottom: 2px;">
-                        👆 Tocá acá para marcar que aceptás:
+                        👆 Tocá acá para aceptar la Declaración Jurada y Reglas:
                     </strong>
-                    Leí y acepto las reglas, la comisión del <span class="dyn-admin-pct">15</span>%, el plazo de rendición (<span class="dyn-pay-day">Todos los lunes</span>), el trato respetuoso a los clientes y entiendo que mi cuenta puede pausarse o bloquearse por incumplimiento.
+                    Declaro bajo juramento que soy conductor independiente, poseo licencia y seguro vigentes, asumo plena responsabilidad por mis traslados, autorizo el tratamiento de mi DNI (Ley 25.326) y acepto la comisión del <span class="dyn-admin-pct">15</span>% (<span class="dyn-pay-day">Todos los lunes</span>) y demás normas de MotoYa.
                 </span>
             </label>
 
@@ -821,33 +838,41 @@
         </div>
     </div>
 
-    <!-- MODAL DE CONSULTA DE REGLAS -->
+    <!-- MODAL DE CONSULTA DE REGLAS Y TÉRMINOS LEGALES -->
     <div id="rules-modal" class="modal-overlay hidden">
         <div class="modal-box">
             <div class="panel-title">
-                <span>📜 Reglas y Condiciones MotoYa</span>
+                <span>⚖️ Términos y Reglas del Conductor</span>
                 <button type="button" id="btn-close-rules-modal" class="mode-switch-link">✕</button>
             </div>
-            <ul class="rules-list">
-                <li>
-                    <strong>💰 Comisión de Administración (<span class="dyn-admin-pct">15</span>%):</strong>
-                    De cada viaje o envío completado, vos te quedás con el <strong><span class="dyn-driver-pct">85</span>%</strong> y el <strong><span class="dyn-admin-pct">15</span>%</strong> corresponde a la administración.
+            <ul class="rules-list modal-scroll">
+                <li class="rule-legal">
+                    <strong>💻 Autonomía e Intermediación (Sin relación laboral):</strong>
+                    MotoYa es únicamente una plataforma tecnológica que conecta usuarios con conductores independientes. No existe relación de dependencia laboral ni horarios obligatorios.
+                </li>
+                <li class="rule-legal">
+                    <strong>🪪 Licencia, Seguro y Habilitaciones:</strong>
+                    El conductor declara contar con licencia de conducir vigente, cédula, seguro acorde a la actividad y habilitaciones municipales que correspondan a su jurisdicción.
+                </li>
+                <li class="rule-legal">
+                    <strong>🛡️ Responsabilidad Exclusiva e Indemnidad:</strong>
+                    El conductor asume responsabilidad civil, penal, administrativa y fiscal exclusiva por siniestros, multas, secuestros o daños a pasajeros, paquetes o terceros, manteniendo indemne a MotoYa.
                 </li>
                 <li>
-                    <strong>📅 Plazo de Pago y Tope Automático:</strong>
-                    La comisión se rinde <strong class="dyn-pay-day">Todos los lunes</strong><span class="dyn-debt-rule-clause"> o al alcanzar el tope de <strong class="dyn-max-debt">$10.000</strong> pendientes (la app se pausa automáticamente hasta que se confirme el pago)</span>.
+                    <strong>💰 Comisión (<span class="dyn-admin-pct">15</span>%) y Plazo de Rendición:</strong>
+                    Vos te quedás con el <strong><span class="dyn-driver-pct">85</span>%</strong> y el <strong><span class="dyn-admin-pct">15</span>%</strong> corresponde al uso de plataforma. Se rinde <strong class="dyn-pay-day">Todos los lunes</strong><span class="dyn-debt-rule-clause"> o al alcanzar el tope de <strong class="dyn-max-debt">$10.000</strong> pendientes (la app se pausa automáticamente hasta que se confirme el pago)</span>.
                 </li>
                 <li>
-                    <strong>🤝 Respeto Obligatorio al Cliente:</strong>
-                    Todos merecemos respeto. Trato educado, amable y responsable con cada pasajero o cliente en todo momento.
+                    <strong>🤝 Respeto, Seguridad y Envíos Prohibidos:</strong>
+                    Trato educado con cada cliente, respeto estricto de la tarifa de la app, uso de cascos o cinturones y prohibición absoluta de transportar sustancias ilegales o elementos peligrosos.
                 </li>
-                <li>
-                    <strong>🛡️ Seguridad y Honestidad:</strong>
-                    Elementos de seguridad reglamentarios (cascos en moto / cinturones en auto), conducción segura y respeto por la tarifa calculada por la app.
+                <li class="rule-legal">
+                    <strong>🔒 Privacidad y DNI (Ley 25.326):</strong>
+                    Las fotos de DNI se utilizan únicamente para verificar identidad y prevenir fraudes; podés solicitar la baja y eliminación de tus datos en cualquier momento.
                 </li>
                 <li class="rule-danger">
                     <strong>⛔ Consecuencias:</strong>
-                    La falta de pago de la comisión en término, faltar el respeto a un cliente o incumplir estas reglas faculta a la administración a <strong>suspender o bloquear tu cuenta de manera inmediata y definitiva</strong>.
+                    La falta de pago de la comisión en término, documentación falsa, faltar el respeto a un cliente o incumplir estas reglas faculta a la administración a <strong>suspender o bloquear tu cuenta de manera inmediata y definitiva</strong>.
                 </li>
             </ul>
             <button type="button" id="btn-ok-rules-modal" class="btn btn-accent">ENTENDIDO</button>
@@ -864,6 +889,7 @@
         const DEFAULT_ADMIN_PCT = 15;
         const DEFAULT_PAY_DAY = "Todos los lunes";
         const DEFAULT_MAX_DEBT = 10000;
+        const DRIVER_TERMS_VERSION = "v2-legal";
 
         let adminPct = DEFAULT_ADMIN_PCT;
         let commissionPayDay = DEFAULT_PAY_DAY;
@@ -991,7 +1017,6 @@
                 hintEl.textContent = `Recordá rendir tu saldo pendiente: ${commissionPayDay}.`;
             }
 
-            // Si alcanzó el tope y NO está en medio de un viaje, lo desconecta automáticamente
             if (blocked && isOnline && !currentRideId) {
                 setOnlineState(false);
                 showToast("🔒 Llegaste al tope de comisión. Rendí tu saldo en Mi Caja para seguir.", "error");
@@ -1215,7 +1240,7 @@
             box.classList.toggle("checked", checked);
             box.classList.remove("error-flash");
             icon.textContent = checked ? "✓" : "";
-            hint.textContent = checked ? "✅ Reglas aceptadas" : "👆 Tocá acá para marcar que aceptás:";
+            hint.textContent = checked ? "✅ Declaración Jurada y Reglas aceptadas" : "👆 Tocá acá para aceptar la Declaración Jurada y Reglas:";
             hint.style.color = checked ? "var(--green)" : "var(--accent-bright)";
         }
 
@@ -1380,6 +1405,7 @@
                     dniUploaded: Boolean(profile.dniUploaded),
                     dniVerified: false,
                     termsAccepted: true,
+                    termsVersion: profile.termsVersion || DRIVER_TERMS_VERSION,
                     termsAcceptedAt: profile.termsAcceptedAt || Date.now(),
                     ratingSum: 0,
                     ratingCount: 0,
@@ -1401,7 +1427,8 @@
                     cityProvincia: profile.cityProvincia || prev.cityProvincia || "Misiones",
                     dniUploaded: Boolean(profile.dniUploaded || prev.dniUploaded),
                     termsAccepted: true,
-                    termsAcceptedAt: profile.termsAcceptedAt || Date.now()
+                    termsVersion: profile.termsVersion || prev.termsVersion || DRIVER_TERMS_VERSION,
+                    termsAcceptedAt: profile.termsAcceptedAt || prev.termsAcceptedAt || Date.now()
                 });
             }
         }
@@ -1520,7 +1547,7 @@
                 const acceptBox = document.getElementById("rules-accept-box");
                 acceptBox.classList.add("error-flash");
                 acceptBox.scrollIntoView({ behavior: "smooth", block: "center" });
-                showToast("⚠️ Tocá el recuadro para marcar que aceptás las reglas.", "error");
+                showToast("⚠️ Tocá el recuadro para aceptar la Declaración Jurada y Reglas.", "error");
                 return;
             }
 
@@ -1542,6 +1569,7 @@
                 cityProvincia: selectedCity.provincia || "Misiones",
                 dniUploaded: alreadyHasDni || hasNewPhotos,
                 termsAccepted: true,
+                termsVersion: DRIVER_TERMS_VERSION,
                 termsAcceptedAt: Date.now()
             };
 
@@ -1664,7 +1692,6 @@
             });
         }
 
-        // Filtra por localidad y exactamente por tipo de vehículo (Moto o Auto, tanto viajes como envíos)
         function rideMatchesDriverScope(r) {
             if (!r || r.status !== "searching") return false;
             const rideCityId = r.cityId || "san-vicente";
