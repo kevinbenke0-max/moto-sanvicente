@@ -202,7 +202,7 @@
         .debt-bar-fill.warn { background: var(--accent-bright); }
         .debt-bar-fill.full { background: var(--red); }
 
-        /* CARGA DE FOTOS DNI */
+        /* CARGA DE FOTOS LICENCIA */
         .dni-upload-section {
             background: #0d131a;
             border: 1.5px solid var(--border);
@@ -534,7 +534,7 @@
         </div>
 
         <div id="pending-alert" class="pending-alert">
-            ⏳ <strong>Verificación pendiente:</strong> Recibimos tus datos y las fotos de tu DNI. Apenas la administración apruebe tu identidad vas a poder conectarte y tomar viajes.
+            ⏳ <strong>Verificación pendiente:</strong> Recibimos tus datos y las fotos de tu Licencia de Conducir. Apenas la administración apruebe tu cuenta vas a poder conectarte y tomar viajes.
         </div>
 
         <div id="debt-limit-alert" class="debt-limit-alert">
@@ -550,7 +550,7 @@
         <section id="driver-setup-card" class="panel-card">
             <div class="panel-title">🏍️ Registro de Conductor Independiente</div>
             <p style="font-size: 0.73rem; color: var(--text-muted); line-height: 1.45;">
-                Elegí tu localidad, tu vehículo (Moto o Auto), completá tus datos reales y adjuntá frente y dorso de tu DNI.
+                Elegí tu localidad, tu vehículo (Moto o Auto), completá tus datos reales y adjuntá frente y dorso de tu Licencia de Conducir vigente.
             </p>
 
             <!-- LOCALIDAD DEL CHOFER -->
@@ -572,40 +572,40 @@
             </div>
 
             <input type="text" id="drv-input-name" class="field-input" placeholder="Tu nombre y apellido">
-            <input type="text" inputmode="numeric" id="drv-input-dni" class="field-input" placeholder="N° de Documento / DNI (sin puntos)">
+            <input type="text" inputmode="numeric" id="drv-input-dni" class="field-input" placeholder="N° de DNI (figura en tu Licencia, sin puntos)">
             <input type="text" id="drv-input-moto" class="field-input" placeholder="Modelo de moto (ej: Yamaha FZ25 negra)">
             <div class="btn-grid-2">
                 <input type="text" id="drv-input-plate" class="field-input" placeholder="Patente (ej: A123BCD)">
                 <input type="tel" id="drv-input-phone" class="field-input" placeholder="Tu WhatsApp (ej: 3755...)">
             </div>
 
-            <!-- FOTOS DEL DNI (FRENTE Y DORSO) -->
+            <!-- FOTOS DE LA LICENCIA DE CONDUCIR (FRENTE Y DORSO) -->
             <div class="dni-upload-section">
                 <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
-                    <span style="font-size: 0.78rem; font-weight: 900; color: #93c5fd;">🪪 Fotos del DNI (Obligatorio)</span>
-                    <span id="dni-existing-badge" class="tag-badge pkg" style="display: none;">✅ Ya cargado</span>
+                    <span style="font-size: 0.78rem; font-weight: 900; color: #93c5fd;">🪪 Licencia de Conducir (Obligatorio)</span>
+                    <span id="dni-existing-badge" class="tag-badge pkg" style="display: none;">✅ Ya cargada</span>
                 </div>
                 <p style="font-size: 0.68rem; color: var(--text-muted); line-height: 1.35;">
-                    Sacá una foto clara y legible de ambos lados. Se usan únicamente para verificar tu identidad (Ley 25.326) y pueden ser eliminadas por la administración una vez aprobada tu cuenta.
+                    Sacá una foto clara y legible de ambos lados de tu carnet de conducir vigente (para verificar identidad, categoría y vencimiento). Se usa únicamente para validar tu cuenta (Ley 25.326).
                 </p>
 
                 <div class="dni-upload-grid">
                     <label class="dni-upload-box" id="box-dni-front">
                         <input type="file" id="dni-front-input" accept="image/*">
-                        <img id="dni-front-preview" class="dni-preview-img" alt="Frente DNI">
+                        <img id="dni-front-preview" class="dni-preview-img" alt="Frente Licencia de Conducir">
                         <div class="dni-placeholder">
                             <div style="font-size: 1.6rem;">📷</div>
-                            <div class="dni-upload-label">Subir FRENTE del DNI</div>
+                            <div class="dni-upload-label">Subir FRENTE de la Licencia</div>
                         </div>
                         <span style="font-size: 0.62rem; color: var(--accent-bright); font-weight: 800;" id="dni-front-status">Tocar para cargar</span>
                     </label>
 
                     <label class="dni-upload-box" id="box-dni-back">
                         <input type="file" id="dni-back-input" accept="image/*">
-                        <img id="dni-back-preview" class="dni-preview-img" alt="Dorso DNI">
+                        <img id="dni-back-preview" class="dni-preview-img" alt="Dorso Licencia de Conducir">
                         <div class="dni-placeholder">
                             <div style="font-size: 1.6rem;">📷</div>
-                            <div class="dni-upload-label">Subir DORSO del DNI</div>
+                            <div class="dni-upload-label">Subir DORSO de la Licencia</div>
                         </div>
                         <span style="font-size: 0.62rem; color: var(--accent-bright); font-weight: 800;" id="dni-back-status">Tocar para cargar</span>
                     </label>
@@ -637,8 +637,8 @@
                         Trato siempre respetuoso y honesto con cada cliente, tarifa exacta de la app, uso obligatorio de cascos (moto) o cinturones (auto) y prohibición estricta de trasladar sustancias ilegales, armas o elementos peligrosos.
                     </li>
                     <li class="rule-legal">
-                        <strong>🔒 Privacidad y Datos del DNI (Ley 25.326):</strong>
-                        Prestás consentimiento expreso para que tus datos y fotos de DNI sean tratados por la administración únicamente para validar tu identidad y prevenir fraudes. Podés solicitar su eliminación al darte de baja.
+                        <strong>🔒 Privacidad y Licencia de Conducir (Ley 25.326):</strong>
+                        Prestás consentimiento expreso para que tus datos y fotos de tu Licencia de Conducir sean tratados por la administración únicamente para validar tu identidad, categoría habilitante y prevenir fraudes. Podés solicitar su eliminación al darte de baja.
                     </li>
                     <li class="rule-danger">
                         <strong>⛔ Consecuencias (Suspensión o Bloqueo):</strong>
@@ -654,7 +654,7 @@
                     <strong id="rules-check-hint" style="color: var(--accent-bright); display: block; margin-bottom: 2px;">
                         👆 Tocá acá para aceptar la Declaración Jurada y Reglas:
                     </strong>
-                    Declaro bajo juramento que soy conductor independiente, poseo licencia y seguro vigentes, asumo plena responsabilidad por mis traslados, autorizo el tratamiento de mi DNI (Ley 25.326) y acepto la comisión del <span class="dyn-admin-pct">15</span>% (<span class="dyn-pay-day">Todos los lunes</span>) y demás normas de MotoYa.
+                    Declaro bajo juramento que soy conductor independiente, poseo licencia y seguro vigentes, asumo plena responsabilidad por mis traslados, autorizo el tratamiento de mi Licencia de Conducir (Ley 25.326) y acepto la comisión del <span class="dyn-admin-pct">15</span>% (<span class="dyn-pay-day">Todos los lunes</span>) y demás normas de MotoYa.
                 </span>
             </label>
 
@@ -862,7 +862,7 @@
                 </div>
 
                 <div class="panel-card" style="flex-direction: row; justify-content: space-between; align-items: center; padding: 11px 13px;">
-                    <span style="font-size: 0.76rem; font-weight: 800;">🪪 Estado de tu DNI</span>
+                    <span style="font-size: 0.76rem; font-weight: 800;">🪪 Estado de tu Licencia</span>
                     <span id="drv-dni-status-badge" class="tag-badge stop">EN REVISIÓN</span>
                 </div>
 
@@ -889,14 +889,14 @@
                     <div style="font-size: 0.76rem; font-weight: 900; color: var(--accent-bright);">
                         🚀 Cómo trabajar en MotoYa en 3 pasos
                     </div>
-                    <div><strong>1. Registrate y verificá tu DNI:</strong> Elegí tu localidad y vehículo (Moto o Auto), cargá tus datos y subí frente y dorso de tu DNI para que administración habilite tu cuenta.</div>
+                    <div><strong>1. Registrate y verificá tu Licencia:</strong> Elegí tu localidad y vehículo (Moto o Auto), cargá tus datos y subí frente y dorso de tu Licencia de Conducir vigente para que administración habilite tu cuenta.</div>
                     <div><strong>2. Conectate en línea:</strong> Tocá el botón verde <strong>CONECTARME</strong> para ver los viajes y envíos disponibles en tu zona.</div>
                     <div><strong>3. Retirá con PIN y cobrá:</strong> Al aceptar, abrí la ruta GPS, avisá cuando llegás, pedile el <strong>PIN de 4 dígitos</strong> al cliente para iniciar y al terminar cobrá el monto exacto.</div>
                 </div>
 
                 <details class="faq-item">
                     <summary>⏳ ¿Por qué dice "Verificación pendiente"?</summary>
-                    <p>Por seguridad de todos, administración revisa tus datos y las fotos de tu DNI antes de habilitarte. Apenas te aprueben vas a poder tocar <strong>CONECTARME</strong> sin volver a registrarte.</p>
+                    <p>Por seguridad de todos, administración revisa tus datos y las fotos de tu Licencia de Conducir (vigencia y categoría) antes de habilitarte. Apenas te aprueben vas a poder tocar <strong>CONECTARME</strong> sin volver a registrarte.</p>
                 </details>
 
                 <details class="faq-item">
@@ -984,8 +984,8 @@
                     Trato educado con cada cliente, respeto estricto de la tarifa de la app, uso de cascos o cinturones y prohibición absoluta de transportar sustancias ilegales o elementos peligrosos.
                 </li>
                 <li class="rule-legal">
-                    <strong>🔒 Privacidad y DNI (Ley 25.326):</strong>
-                    Las fotos de DNI se utilizan únicamente para verificar identidad y prevenir fraudes; podés solicitar la baja y eliminación de tus datos en cualquier momento.
+                    <strong>🔒 Privacidad y Licencia (Ley 25.326):</strong>
+                    Las fotos de tu Licencia de Conducir se utilizan únicamente para verificar identidad, categoría y vigencia; podés solicitar la baja y eliminación de tus datos en cualquier momento.
                 </li>
                 <li class="rule-danger">
                     <strong>⛔ Consecuencias:</strong>
@@ -1530,6 +1530,7 @@
                     back: dniBackDataUrl,
                     driverName: profile.name,
                     driverDni: profile.dni,
+                    docType: "licencia_conducir",
                     uploadedAt: Date.now()
                 });
                 profile.dniUploaded = true;
@@ -1597,7 +1598,7 @@
                     }
                     setOnlineState(false);
                     openSetupForm(true);
-                    showToast("📷 La administración solicitó que cargues las fotos de tu DNI.", "error");
+                    showToast("📷 La administración solicitó que cargues las fotos de tu Licencia de Conducir.", "error");
                     return;
                 }
 
@@ -1613,7 +1614,7 @@
 
                 const badgeEl = document.getElementById("drv-dni-status-badge");
                 if (driverServerState.dniVerified) {
-                    badgeEl.textContent = "✅ IDENTIDAD VERIFICADA";
+                    badgeEl.textContent = "✅ LICENCIA VERIFICADA";
                     badgeEl.className = "tag-badge pkg";
                 } else if (driverServerState.dniUploaded) {
                     badgeEl.textContent = "⏳ EN REVISIÓN";
@@ -1689,7 +1690,7 @@
             const hasNewPhotos = Boolean(dniFrontDataUrl && dniBackDataUrl);
 
             if (!alreadyHasDni && !hasNewPhotos) {
-                showToast("📷 Subí las 2 fotos del DNI (frente y dorso) para continuar.", "error");
+                showToast("📷 Subí las 2 fotos de tu Licencia de Conducir (frente y dorso) para continuar.", "error");
                 document.getElementById("box-dni-front").scrollIntoView({ behavior: "smooth", block: "center" });
                 return;
             }
@@ -1704,7 +1705,7 @@
 
             const btn = document.getElementById("btn-save-driver");
             btn.disabled = true;
-            btn.textContent = hasNewPhotos ? "SUBIENDO DNI Y GUARDANDO..." : "GUARDANDO...";
+            btn.textContent = hasNewPhotos ? "SUBIENDO LICENCIA Y GUARDANDO..." : "GUARDANDO...";
 
             const cleanId = buildDriverId(dni, phone, plate);
             driverProfile = {
@@ -1786,7 +1787,7 @@
                 return;
             }
             if (state && driverServerState.status === "pending") {
-                showToast("⏳ Esperá a que administración apruebe tu DNI para conectarte.", "error");
+                showToast("⏳ Esperá a que administración apruebe tu Licencia para conectarte.", "error");
                 return;
             }
             if (state && isDebtBlocked() && !currentRideId) {
@@ -2247,7 +2248,7 @@
             syncDriverToFirebase(driverProfile, false).finally(loadDashboard);
         } else if (driverProfile) {
             openSetupForm(!driverProfile.dniUploaded);
-            showToast("📷 Subí frente y dorso de tu DNI para completar tu verificación.", "error");
+            showToast("📷 Subí frente y dorso de tu Licencia de Conducir para completar tu verificación.", "error");
         }
     </script>
 </body>
