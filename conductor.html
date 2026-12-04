@@ -10,6 +10,60 @@
     <link rel="icon" type="image/svg+xml" href="./icon.svg">
     <meta name="theme-color" content="#090d10">
     <script defer src="./pwa.js"></script>
+    <!-- ONESIGNAL NOTIFICACIONES PUSH -->
+    <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+    <script>
+        window.OneSignalDeferred = window.OneSignalDeferred || [];
+        OneSignalDeferred.push(async function(OneSignal) {
+            try {
+                await OneSignal.init({
+                    appId: "c3955d7f-bd03-4b8f-b5c7-137baa067e9d",
+                    serviceWorkerParam: { scope: "/moto-sanvicente/onesignal/" },
+                    serviceWorkerPath: "moto-sanvicente/OneSignalSDKWorker.js"
+                });
+            } catch (err) {
+                console.warn("OneSignal init:", err);
+            }
+        });
+
+        window.activarPushChofer = function(cityId, vehicleType, pedirPermiso = true) {
+            const cid = String(cityId || "san-vicente").trim().toLowerCase();
+            const vtype = String(vehicleType || "moto").trim().toLowerCase();
+            const zonaVehiculo = `${cid}_${vtype}`;
+
+            window.OneSignalDeferred.push(async function(OneSignal) {
+                try {
+                    if (pedirPermiso && OneSignal.Notifications && !OneSignal.Notifications.permission) {
+                        await OneSignal.Notifications.requestPermission();
+                    }
+                    if (OneSignal.Notifications && OneSignal.Notifications.permission && OneSignal.User && OneSignal.User.PushSubscription) {
+                        await OneSignal.User.PushSubscription.optIn();
+                    }
+                    if (OneSignal.User) {
+                        OneSignal.User.addTags({
+                            rol: "chofer",
+                            online: "si",
+                            localidad: zonaVehiculo
+                        });
+                    }
+                } catch (err) {
+                    console.warn("OneSignal activarPushChofer:", err);
+                }
+            });
+        };
+
+        window.desactivarPushChofer = function() {
+            window.OneSignalDeferred.push(function(OneSignal) {
+                try {
+                    if (OneSignal.User) {
+                        OneSignal.User.addTags({ online: "no" });
+                    }
+                } catch (err) {
+                    console.warn("OneSignal desactivarPushChofer:", err);
+                }
+            });
+        };
+    </script>
     <style>
         .city-tag-btn {
             cursor: pointer;
@@ -1255,6 +1309,9 @@
                         cityProvincia: selectedCity.provincia
                     });
                 } catch {}
+                if (isOnline && !currentRideId && typeof window.activarPushChofer === "function") {
+                    window.activarPushChofer(selectedCity.id, driverProfile.vehicleType || selectedVehicleType, false);
+                }
                 renderAvailableRides(lastSnapshotRides);
             }
         }
@@ -1806,6 +1863,18 @@
             btn.style.padding = "8px 11px";
             btn.style.fontSize = "0.74rem";
 
+            if (isOnline && !currentRideId) {
+                if (typeof window.activarPushChofer === "function") {
+                    const drvCity = driverProfile?.cityId || selectedCity.id;
+                    const drvVehicle = driverProfile?.vehicleType || selectedVehicleType;
+                    window.activarPushChofer(drvCity, drvVehicle, true);
+                }
+            } else {
+                if (typeof window.desactivarPushChofer === "function") {
+                    window.desactivarPushChofer();
+                }
+            }
+
             renderAvailableRides(lastSnapshotRides);
         }
 
@@ -2075,6 +2144,9 @@
 
                 currentRideId = rideId;
                 localStorage.setItem("motoya_driver_active_ride", rideId);
+                if (typeof window.desactivarPushChofer === "function") {
+                    window.desactivarPushChofer();
+                }
                 switchDriverTab("pedidos");
                 attachActiveRide(rideId);
                 showToast("✅ ¡Pedido aceptado! Transmitiendo tu ubicación GPS.");
@@ -2235,6 +2307,12 @@
             document.getElementById("driver-active-ride").style.display = "none";
             document.getElementById("available-rides-section").style.display = "flex";
             updateDebtLimitUI();
+
+            if (isOnline && !isDebtBlocked() && driverServerState.status !== "suspended" && driverServerState.status !== "pending") {
+                if (typeof window.activarPushChofer === "function") {
+                    window.activarPushChofer(driverProfile?.cityId || selectedCity.id, driverProfile?.vehicleType || selectedVehicleType, false);
+                }
+            }
         }
 
         updateCityDisplays();
