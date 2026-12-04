@@ -618,6 +618,35 @@
             haversineKm, escHtml, formatHoraFecha
         } from "./firebase-config.js";
 
+        const PUSH_BRIDGE_URL = "https://script.google.com/macros/s/AKfycbxMDGRcldZDZZe5_mFl5HRncH-0MVlG3c3jURKoi43J3MiQ0YzL9PNaTtsa0Jxt3AnH/exec";
+
+        function avisarChoferesPush(ride) {
+            try {
+                const cid = String(ride.cityId || "san-vicente").trim().toLowerCase();
+                const vtype = String(ride.vehicleType || "moto").trim().toLowerCase();
+                const zonaVehiculo = `${cid}_${vtype}`;
+                const vLabel = vtype === "auto" ? "Auto" : "Moto";
+                const tipoTxt = ride.serviceType === "delivery" ? `Envío en ${vLabel}` : `Viaje en ${vLabel}`;
+                const montoTxt = `$${Number(ride.fare || 0).toLocaleString("es-AR")}`;
+                const origenTxt = ride.origin?.label || ride.cityName || "Origen";
+                const destinoTxt = ride.destination?.label || "Destino";
+                const progTxt = ride.scheduledFor ? "📅 Programado · " : "";
+
+                fetch(PUSH_BRIDGE_URL, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        localidad: zonaVehiculo,
+                        titulo: `🚨 ¡Nuevo ${tipoTxt}! (${montoTxt})`,
+                        mensaje: `${progTxt}De ${origenTxt} a ${destinoTxt}. Tocá para aceptar.`
+                    })
+                }).catch(() => {});
+            } catch (err) {
+                console.warn("Push aviso:", err);
+            }
+        }
+
         const PASSENGER_TERMS_KEY = "motoya_p_terms_v1";
         let pendingSubmitAfterLegal = false;
 
@@ -1474,6 +1503,8 @@
                 };
 
                 await set(newRideRef, rideData);
+                avisarChoferesPush(rideData);
+
                 activeRideId = newRideRef.key;
                 localStorage.setItem("motoya_active_ride", activeRideId);
 
