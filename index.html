@@ -768,6 +768,77 @@
         let pendingRatingInfo = null;
         let selectedStars = 5;
 
+        // GEOCODIFICACIÓN INVERSA AUTOMÁTICA (CALLE + ALTURA + BARRIO)
+        const reverseSeq = { origin: 0, stop: 0, dest: 0 };
+        const pendingReversePromises = { origin: null, stop: null, dest: null };
+
+        function formatReverseOsmAddress(data, fallbackLabel) {
+            if (!data || !data.address) return fallbackLabel;
+            const a = data.address;
+            const road = a.road || a.pedestrian || a.residential || a.footway || a.path || a.highway || "";
+            const num = a.house_number ? ` ${a.house_number}` : "";
+            const place = a.amenity || a.shop || a.building || a.leisure || a.tourism || "";
+            const barrio = a.neighbourhood || a.suburb || a.quarter || a.hamlet || a.city_district || "";
+            const city = a.city || a.town || a.village || a.municipality || "";
+
+            let mainPart = "";
+            if (road) mainPart = `${road}${num}`;
+            else if (place) mainPart = place;
+
+            if (mainPart) {
+                const extra = barrio && barrio.toLowerCase() !== mainPart.toLowerCase()
+                    ? barrio
+                    : (city && city.toLowerCase() !== currentCity.nombre.toLowerCase() ? city : "");
+                return extra ? `${mainPart}, ${extra}` : mainPart;
+            }
+            if (barrio) return barrio;
+            if (data.display_name) {
+                return data.display_name.split(",").slice(0, 2).join(",").trim() || fallbackLabel;
+            }
+            return fallbackLabel;
+        }
+
+        function resolveAddressForPoint(target, lat, lng, fallbackLabel) {
+            const seq = ++reverseSeq[target];
+            const domId = target === "origin" ? "origin-text" : target === "stop" ? "stop-text" : "dest-text";
+            const el = document.getElementById(domId);
+            if (el) el.textContent = "🔍 Buscando calle...";
+
+            const p = (async () => {
+                try {
+                    const url = `https://nominatim.openstreetmap.org/reverse?format=json&addressdetails=1&zoom=18&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}`;
+                    const res = await fetch(url, { headers: { "Accept-Language": "es" } });
+                    const data = await res.json();
+                    if (seq !== reverseSeq[target]) return;
+
+                    const resolved = formatReverseOsmAddress(data, fallbackLabel);
+                    if (target === "origin" && originPoint) originPoint.label = resolved;
+                    else if (target === "stop" && stopPoint) stopPoint.label = resolved;
+                    else if (target === "dest" && destPoint) destPoint.label = resolved;
+                    if (el) el.textContent = resolved;
+                } catch {
+                    if (seq !== reverseSeq[target]) return;
+                    if (el) el.textContent = fallbackLabel;
+                } finally {
+                    if (seq === reverseSeq[target]) {
+                        pendingReversePromises[target] = null;
+                    }
+                }
+            })();
+
+            pendingReversePromises[target] = p;
+            return p;
+        }
+
+        async function waitPendingReverseGeocodes(timeoutMs = 1800) {
+            const active = Object.values(pendingReversePromises).filter(Boolean);
+            if (!active.length) return;
+            await Promise.race([
+                Promise.allSettled(active),
+                new Promise((resolve) => setTimeout(resolve, timeoutMs))
+            ]);
+        }
+
         const map = L.map("map", { zoomControl: false }).setView([currentCity.lat, currentCity.lng], 15);
         L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
             attribution: "&copy; OpenStreetMap",
@@ -846,6 +917,13 @@
             document.getElementById("btn-open-city").textContent = `📍 ${currentCity.nombre.toUpperCase()} ▾`;
 
             if (resetRoute && !activeRideId) {
+                reverseSeq.origin++;
+                reverseSeq.stop++;
+                reverseSeq.dest++;
+                pendingReversePromises.origin = null;
+                pendingReversePromises.stop = null;
+                pendingReversePromises.dest = null;
+
                 originPoint = {
                     lat: currentCity.lat,
                     lng: currentCity.lng,
@@ -1257,6 +1335,8 @@
                 btn.classList.add("remove");
                 setTargetMode("stop");
             } else {
+                reverseSeq.stop++;
+                pendingReversePromises.stop = null;
                 box.style.display = "none";
                 btn.textContent = "➕ Agregar parada";
                 btn.classList.remove("remove");
@@ -1316,9 +1396,11 @@
 
         map.on("click", (e) => {
             if (activeRideId) return;
+            const target = activeTarget;
             const { lat, lng } = e.latlng;
-            const label = `Punto en mapa (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
-            applyPoint(activeTarget, lat, lng, label);
+            const fallbackLabel = `Punto en mapa (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+            applyPoint(target, lat, lng, fallbackLabel);
+            resolveAddressForPoint(target, lat, lng, fallbackLabel);
         });
 
         document.getElementById("btn-gps").addEventListener("click", () => {
@@ -1331,6 +1413,7 @@
                 (pos) => {
                     const { latitude, longitude } = pos.coords;
                     applyPoint("origin", latitude, longitude, "Mi ubicación GPS");
+                    resolveAddressForPoint("origin", latitude, longitude, "Mi ubicación GPS");
                     map.setView([latitude, longitude], 16);
                     if (!destPoint) setTargetMode("dest");
                 },
@@ -1340,6 +1423,9 @@
         });
 
         async function applyPoint(target, lat, lng, label) {
+            reverseSeq[target]++;
+            pendingReversePromises[target] = null;
+
             if (target === "origin") {
                 originPoint = { lat, lng, label };
                 originMarker.setLatLng([lat, lng]);
@@ -1476,6 +1562,8 @@
             btn.textContent = "ENVIANDO SOLICITUD...";
 
             try {
+                await waitPendingReverseGeocodes(1800);
+
                 const newRideRef = push(ref(db, "rides"));
                 const rideData = {
                     serviceType,
