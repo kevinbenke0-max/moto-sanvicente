@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Modo Conductor - MotoYa</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="style.css">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet">
     <link rel="manifest" href="./manifest-chofer.json">
@@ -137,6 +138,40 @@
             white-space: nowrap;
         }
 
+        /* RECUPERACIÓN RÁPIDA DE CUENTA Y AVISO DE NAVEGADOR INTERNO */
+        .inapp-browser-alert {
+            background: rgba(59, 130, 246, 0.15);
+            border: 1.5px solid #3b82f6;
+            color: #dbeafe;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 10px 12px;
+            border-radius: 10px;
+            line-height: 1.42;
+            display: none;
+        }
+        .inapp-browser-alert.visible { display: block; }
+        .quick-login-box {
+            background: rgba(16, 185, 129, 0.09);
+            border: 1.5px solid rgba(16, 185, 129, 0.55);
+            border-radius: 12px;
+            padding: 11px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .quick-login-title {
+            font-size: 0.78rem;
+            font-weight: 900;
+            color: #6ee7b7;
+        }
+        .quick-login-row {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+        .quick-login-row .field-input { flex: 1; }
+
         /* NAVEGACIÓN POR PESTAÑAS */
         .driver-tabs-bar {
             display: grid;
@@ -187,6 +222,148 @@
             gap: 12px;
         }
         .drv-tab-panel.active { display: flex; }
+
+        /* PROXIMIDAD Y VISTA PREVIA DE MAPA */
+        .gps-sort-bar {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            font-size: 0.67rem;
+            font-weight: 800;
+            color: #93c5fd;
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.35);
+            border-radius: 8px;
+            padding: 6px 9px;
+        }
+        .gps-sort-bar.visible { display: flex; }
+        .dist-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.71rem;
+            font-weight: 900;
+            padding: 4px 8px;
+            border-radius: 7px;
+            width: fit-content;
+        }
+        .dist-pill.near {
+            background: rgba(16, 185, 129, 0.16);
+            border: 1px solid rgba(16, 185, 129, 0.55);
+            color: #6ee7b7;
+        }
+        .dist-pill.mid {
+            background: rgba(245, 158, 11, 0.16);
+            border: 1px solid rgba(245, 158, 11, 0.55);
+            color: #fde68a;
+        }
+        .dist-pill.far {
+            background: rgba(239, 68, 68, 0.16);
+            border: 1px solid rgba(239, 68, 68, 0.55);
+            color: #fca5a5;
+        }
+        .ride-card-actions {
+            display: grid;
+            grid-template-columns: 1fr 1.35fr;
+            gap: 7px;
+            margin-top: 2px;
+        }
+        .ride-card-actions .btn {
+            font-size: 0.74rem;
+            padding: 9px 8px;
+        }
+
+        /* MODAL MAPA PREVIO ESTILO DIDI/UBER */
+        .preview-modal-box {
+            padding: 10px;
+            gap: 9px;
+            max-width: 460px;
+            width: 95%;
+            max-height: 92dvh;
+            overflow-y: auto;
+        }
+        .preview-map-wrap {
+            position: relative;
+            width: 100%;
+            height: 40dvh;
+            min-height: 230px;
+            max-height: 330px;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1.5px solid var(--border);
+            background: #0b1117;
+        }
+        #preview-map {
+            width: 100%;
+            height: 100%;
+        }
+        .preview-map-legend {
+            position: absolute;
+            bottom: 8px;
+            left: 8px;
+            z-index: 500;
+            background: rgba(9, 13, 16, 0.88);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 4px 8px;
+            font-size: 0.63rem;
+            font-weight: 800;
+            color: #e2e8f0;
+            display: flex;
+            gap: 8px;
+            pointer-events: none;
+        }
+        .preview-info-sheet {
+            background: #0d131a;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            padding: 11px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .preview-fare-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+        .preview-fare-big {
+            font-size: 1.45rem;
+            font-weight: 900;
+            color: var(--green);
+            line-height: 1;
+        }
+        .preview-route-step {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            font-size: 0.74rem;
+            line-height: 1.35;
+        }
+        .preview-step-meta {
+            font-size: 0.73rem;
+            font-weight: 900;
+            color: #fff;
+        }
+        .preview-step-addr {
+            font-size: 0.72rem;
+            color: #cbd5e1;
+            font-weight: 600;
+        }
+        .preview-map-tooltip {
+            background: rgba(9, 13, 16, 0.92);
+            border: 1px solid var(--accent);
+            color: #fff;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.64rem;
+            font-weight: 800;
+            padding: 2px 6px;
+            border-radius: 6px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+        }
+        .preview-map-tooltip::before { display: none; }
 
         /* ALERTAS DE ESTADO */
         .pending-alert {
@@ -583,6 +760,10 @@
     </header>
 
     <main class="driver-container">
+        <div id="inapp-browser-alert" class="inapp-browser-alert">
+            ℹ️ <strong>Tip importante:</strong> Abriste MotoYa desde adentro de Instagram/Facebook. Tocá los 3 puntitos (⋮) arriba a la derecha y elegí <strong>"Abrir en Chrome"</strong> para instalar la app y recibir notificaciones de pedidos.
+        </div>
+
         <div id="suspended-alert" class="config-alert">
             ⛔ Tu cuenta de conductor fue suspendida o bloqueada por la administración. Contactá al coordinador de MotoYa.
         </div>
@@ -602,6 +783,20 @@
 
         <!-- REGISTRO / PERFIL DEL CONDUCTOR -->
         <section id="driver-setup-card" class="panel-card">
+            <!-- INGRESO RÁPIDO PARA CHOFERES YA REGISTRADOS -->
+            <div class="quick-login-box" id="quick-login-box">
+                <div class="quick-login-title">🔑 ¿Ya te registraste antes o instalaste la app?</div>
+                <p style="font-size: 0.69rem; color: #cbd5e1; line-height: 1.38;">
+                    Ingresá tu DNI para recuperar tu cuenta al instante sin volver a cargar datos ni fotos:
+                </p>
+                <div class="quick-login-row">
+                    <input type="text" inputmode="numeric" id="drv-login-dni" class="field-input" placeholder="Tu DNI (sin puntos)">
+                    <button type="button" id="btn-quick-login" class="btn btn-green" style="width: auto; padding: 9px 12px; font-size: 0.74rem; white-space: nowrap;">
+                        INGRESAR
+                    </button>
+                </div>
+            </div>
+
             <div class="panel-title">🏍️ Registro de Conductor Independiente</div>
             <p style="font-size: 0.73rem; color: var(--text-muted); line-height: 1.45;">
                 Elegí tu localidad, tu vehículo (Moto o Auto), completá tus datos reales y adjuntá frente y dorso de tu Licencia de Conducir vigente.
@@ -800,6 +995,9 @@
                         <span id="feed-city-title">📡 Pedidos en San Vicente</span>
                         <span id="rain-banner-drv" class="tag-badge rain" style="display: none;">🌧️ Lluvia activa</span>
                     </div>
+                    <div id="gps-sort-bar" class="gps-sort-bar">
+                        <span id="gps-sort-txt">🛰️ Buscando tu GPS para ordenar por cercanía...</span>
+                    </div>
                     <div id="rides-feed" style="display: flex; flex-direction: column; gap: 10px;">
                         <div style="font-size: 0.76rem; color: var(--text-muted); text-align: center; padding: 14px 0;">
                             Conectate para recibir solicitudes de viaje y envíos.
@@ -930,6 +1128,72 @@
         </section>
     </main>
 
+    <!-- MODAL VISTA PREVIA DEL VIAJE EN MAPA (ANTES DE ACEPTAR) -->
+    <div id="ride-preview-modal" class="modal-overlay hidden">
+        <div class="modal-box preview-modal-box">
+            <div class="panel-title">
+                <span>🗺️ Recorrido del Pedido</span>
+                <button type="button" id="btn-close-preview" class="mode-switch-link">✕</button>
+            </div>
+
+            <div class="preview-map-wrap">
+                <div id="preview-map"></div>
+                <div class="preview-map-legend">
+                    <span style="color: #60a5fa;">┄ Hasta pasajero</span>
+                    <span style="color: #f59e0b;">━ Viaje</span>
+                </div>
+            </div>
+
+            <div class="preview-info-sheet">
+                <div class="preview-fare-row">
+                    <div>
+                        <div class="badges-wrap" id="prev-badges"></div>
+                        <div style="font-size: 0.76rem; font-weight: 800; color: #e2e8f0; margin-top: 4px;" id="prev-passenger">🧍 Pasajero</div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div class="preview-fare-big" id="prev-fare">$0</div>
+                        <div style="font-size: 0.66rem; color: var(--text-muted); font-weight: 700;" id="prev-pay">Efectivo</div>
+                    </div>
+                </div>
+
+                <div id="prev-pkg-box" style="display: none; font-size: 0.72rem; color: #a7f3d0; background: rgba(16,185,129,0.12); padding: 6px 8px; border-radius: 7px;"></div>
+
+                <div class="preview-route-step">
+                    <span style="font-size: 0.9rem;">🟢</span>
+                    <div>
+                        <div class="preview-step-meta" id="prev-pickup-meta">Subida</div>
+                        <div class="preview-step-addr" id="prev-origin-addr">—</div>
+                    </div>
+                </div>
+
+                <div class="preview-route-step" id="prev-stop-row" style="display: none;">
+                    <span style="font-size: 0.9rem;">🟡</span>
+                    <div>
+                        <div class="preview-step-meta">Parada intermedia</div>
+                        <div class="preview-step-addr" id="prev-stop-addr">—</div>
+                    </div>
+                </div>
+
+                <div class="preview-route-step">
+                    <span style="font-size: 0.9rem;">🔴</span>
+                    <div>
+                        <div class="preview-step-meta" id="prev-trip-meta">Destino</div>
+                        <div class="preview-step-addr" id="prev-dest-addr">—</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="btn-grid-2">
+                <a id="btn-prev-gmaps" href="#" target="_blank" class="btn btn-blue" style="font-size: 0.74rem; padding: 10px 8px;">
+                    🧭 Google Maps
+                </a>
+                <button type="button" id="btn-prev-accept" class="btn btn-accent" style="font-size: 0.76rem; padding: 10px 8px;">
+                    ✅ ACEPTAR PEDIDO
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- MODAL CENTRO DE AYUDA (CHOFER) -->
     <div id="help-modal" class="modal-overlay hidden">
         <div class="modal-box">
@@ -944,9 +1208,14 @@
                         🚀 Cómo trabajar en MotoYa en 3 pasos
                     </div>
                     <div><strong>1. Registrate y verificá tu Licencia:</strong> Elegí tu localidad y vehículo (Moto o Auto), cargá tus datos y subí frente y dorso de tu Licencia de Conducir vigente para que administración habilite tu cuenta.</div>
-                    <div><strong>2. Conectate en línea:</strong> Tocá el botón verde <strong>CONECTARME</strong> para ver los viajes y envíos disponibles en tu zona.</div>
-                    <div><strong>3. Retirá con PIN y cobrá:</strong> Al aceptar, abrí la ruta GPS, avisá cuando llegás, pedile el <strong>PIN de 4 dígitos</strong> al cliente para iniciar y al terminar cobrá el monto exacto.</div>
+                    <div><strong>2. Conectate en línea:</strong> Tocá el botón verde <strong>CONECTARME</strong> para ver los viajes y envíos disponibles en tu zona ordenados por cercanía.</div>
+                    <div><strong>3. Retirá con PIN y cobrá:</strong> Tocá <strong>🗺️ Ver mapa</strong> si querés chequear el recorrido antes de aceptar. Al aceptar, abrí la ruta GPS, avisá cuando llegás, pedile el <strong>PIN de 4 dígitos</strong> al cliente para iniciar y al terminar cobrá el monto exacto.</div>
                 </div>
+
+                <details class="faq-item">
+                    <summary>🔑 ¿Qué hago si instalé la app o cambié de navegador y me pide registrarme de nuevo?</summary>
+                    <p>No hace falta volver a registrarte. Arriba del formulario tocá el recuadro verde <strong>"¿Ya te registraste antes?"</strong>, ingresá tu DNI sin puntos y tocá <strong>INGRESAR</strong> para recuperar tu cuenta al instante.</p>
+                </details>
 
                 <details class="faq-item">
                     <summary>⏳ ¿Por qué dice "Verificación pendiente"?</summary>
@@ -1050,10 +1319,11 @@
         </div>
     </div>
 
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script type="module">
         import {
             db, ref, get, set, update, onValue, runTransaction,
-            DEFAULT_CITIES, normalizarIdCiudad,
+            DEFAULT_CITIES, normalizarIdCiudad, haversineKm,
             limpiarTelefonoWhatsApp, escHtml, formatHoraFecha
         } from "./firebase-config.js";
 
@@ -1107,6 +1377,27 @@
         let lastGpsSentAt = 0;
         let knownRideIds = new Set();
 
+        // GPS LOCAL EN ESPERA + MAPA PREVIO (OPCIÓN B)
+        let driverStandbyLocation = null;
+        let standbyGpsWatchId = null;
+        let lastStandbyRenderLoc = null;
+        let lastStandbyRenderAt = 0;
+
+        let previewMap = null;
+        let previewLayerGroup = null;
+        let previewRideId = null;
+        let previewRouteSeq = 0;
+
+        // DETECTAR NAVEGADOR INTERNO DE INSTAGRAM / FACEBOOK
+        (function detectInAppBrowser() {
+            const ua = navigator.userAgent || "";
+            const isInApp = /Instagram|FBAN|FBAV|FB_IAB|Messenger/i.test(ua);
+            const alertEl = document.getElementById("inapp-browser-alert");
+            if (isInApp && alertEl) {
+                alertEl.classList.add("visible");
+            }
+        })();
+
         function showToast(msg, type = "success") {
             const container = document.getElementById("toast-container");
             const toast = document.createElement("div");
@@ -1120,11 +1411,11 @@
             try {
                 const AudioContext = window.AudioContext || window.webkitAudioContext;
                 const ac = new AudioContext();
-                [880, 1174].forEach((freq, idx) => {
+                [880, 1174, 1318].forEach((freq, idx) => {
                     const osc = ac.createOscillator();
                     const gain = ac.createGain();
                     osc.frequency.setValueAtTime(freq, ac.currentTime + idx * 0.14);
-                    gain.gain.setValueAtTime(0.08, ac.currentTime + idx * 0.14);
+                    gain.gain.setValueAtTime(0.32, ac.currentTime + idx * 0.14);
                     gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + idx * 0.14 + 0.25);
                     osc.connect(gain);
                     gain.connect(ac.destination);
@@ -1133,6 +1424,344 @@
                 });
             } catch {}
         }
+
+        // RECUPERAR CUENTA EXISTENTE POR DNI (CAMBIO DE NAVEGADOR / APP INSTALADA)
+        async function recoverDriverAccountByDni(rawDni) {
+            const cleanDni = String(rawDni || "").replace(/\D/g, "");
+            if (cleanDni.length < 7 || cleanDni.length > 9) {
+                showToast("⚠️ Ingresá un DNI válido (7 u 8 números sin puntos).", "error");
+                return;
+            }
+            const btn = document.getElementById("btn-quick-login");
+            btn.disabled = true;
+            btn.textContent = "BUSCANDO...";
+
+            try {
+                const candidateId = `dni_${cleanDni}`;
+                const snap = await get(ref(db, `drivers/${candidateId}`));
+                let foundData = snap.exists() ? snap.val() : null;
+
+                if (!foundData) {
+                    const allSnap = await get(ref(db, "drivers"));
+                    if (allSnap.exists()) {
+                        allSnap.forEach((child) => {
+                            const val = child.val();
+                            if (!foundData && val && String(val.dni || "").replace(/\D/g, "") === cleanDni) {
+                                foundData = { id: child.key, ...val };
+                            }
+                        });
+                    }
+                }
+
+                if (!foundData) {
+                    showToast("❌ No encontramos ningún conductor con ese DNI. Completá el registro abajo.", "error");
+                    document.getElementById("drv-input-dni").value = cleanDni;
+                    return;
+                }
+
+                driverServerState = foundData;
+                driverProfile = {
+                    id: foundData.id || candidateId,
+                    name: foundData.name || "",
+                    dni: cleanDni,
+                    vehicleType: foundData.vehicleType || "moto",
+                    moto: foundData.moto || "",
+                    plate: foundData.plate || "",
+                    phone: foundData.phone || "",
+                    cityId: foundData.cityId || "san-vicente",
+                    cityName: foundData.cityName || "San Vicente",
+                    cityProvincia: foundData.cityProvincia || "Misiones",
+                    dniUploaded: Boolean(foundData.dniUploaded),
+                    termsAccepted: true,
+                    termsVersion: foundData.termsVersion || DRIVER_TERMS_VERSION,
+                    termsAcceptedAt: foundData.termsAcceptedAt || Date.now()
+                };
+
+                localStorage.setItem("motoya_driver_profile", JSON.stringify(driverProfile));
+
+                if (!driverProfile.dniUploaded) {
+                    openSetupForm(true, true);
+                    showToast("📷 Encontramos tu cuenta, pero falta subir las fotos de tu Licencia.", "error");
+                    return;
+                }
+
+                showToast(`✅ ¡Bienvenido de nuevo, ${driverProfile.name}!`, "success");
+                loadDashboard();
+            } catch (err) {
+                console.error(err);
+                showToast("❌ Error de conexión al buscar tu cuenta. Probá de nuevo.", "error");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "INGRESAR";
+            }
+        }
+
+        document.getElementById("btn-quick-login").addEventListener("click", () => {
+            recoverDriverAccountByDni(document.getElementById("drv-login-dni").value);
+        });
+        document.getElementById("drv-login-dni").addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                recoverDriverAccountByDni(e.target.value);
+            }
+        });
+
+        function updateGpsSortBar(statusText, visible = false) {
+            const bar = document.getElementById("gps-sort-bar");
+            const txt = document.getElementById("gps-sort-txt");
+            if (!bar || !txt) return;
+            bar.classList.toggle("visible", visible);
+            if (statusText) txt.textContent = statusText;
+        }
+
+        function startStandbyGps() {
+            if (!navigator.geolocation) {
+                updateGpsSortBar("⚠️ GPS no disponible en este navegador", isOnline);
+                return;
+            }
+            if (standbyGpsWatchId !== null) return;
+            updateGpsSortBar("🛰️ Ubicando tu GPS para ordenar pedidos más cercanos...", true);
+
+            standbyGpsWatchId = navigator.geolocation.watchPosition(
+                (pos) => {
+                    const lat = pos.coords.latitude;
+                    const lng = pos.coords.longitude;
+                    const now = Date.now();
+                    driverStandbyLocation = { lat, lng, updatedAt: now };
+
+                    updateGpsSortBar("📍 GPS activo · Pedidos ordenados del más cercano a vos", isOnline && !currentRideId);
+
+                    const movedKm = lastStandbyRenderLoc
+                        ? haversineKm(lastStandbyRenderLoc.lat, lastStandbyRenderLoc.lng, lat, lng)
+                        : 999;
+
+                    if (isOnline && !currentRideId && (movedKm >= 0.1 || (now - lastStandbyRenderAt) > 15000)) {
+                        lastStandbyRenderLoc = { lat, lng };
+                        lastStandbyRenderAt = now;
+                        renderAvailableRides(lastSnapshotRides);
+                    }
+                },
+                () => {
+                    updateGpsSortBar("⚠️ Activá el GPS para ver a cuántos km está cada pasajero", isOnline && !currentRideId);
+                },
+                { enableHighAccuracy: true, maximumAge: 10000, timeout: 12000 }
+            );
+        }
+
+        function stopStandbyGps() {
+            if (standbyGpsWatchId !== null && navigator.geolocation) {
+                navigator.geolocation.clearWatch(standbyGpsWatchId);
+                standbyGpsWatchId = null;
+            }
+            updateGpsSortBar("", false);
+        }
+
+        function getPickupProximity(ride) {
+            if (!driverStandbyLocation || !ride?.origin) return null;
+            const lat = Number(ride.origin.lat);
+            const lng = Number(ride.origin.lng);
+            if (isNaN(lat) || isNaN(lng)) return null;
+            const km = Math.max(0.1, Math.round(haversineKm(driverStandbyLocation.lat, driverStandbyLocation.lng, lat, lng) * 1.25 * 10) / 10);
+            const mins = Math.max(1, Math.round(km * 2.4));
+            const level = km <= 2 ? "near" : km <= 4.5 ? "mid" : "far";
+            return { km, mins, level };
+        }
+
+        function makePreviewIcon(emoji, size = 28, anchorY = 14) {
+            return L.divIcon({
+                html: `<div style="font-size:${size}px; filter:drop-shadow(0 2px 4px #000);">${emoji}</div>`,
+                className: "",
+                iconSize: [size, size],
+                iconAnchor: [size / 2, anchorY]
+            });
+        }
+
+        async function fetchOsrmSegment(points) {
+            try {
+                const coordStr = points.map((p) => `${p.lng},${p.lat}`).join(";");
+                const url = `https://router.project-osrm.org/route/v1/driving/${coordStr}?overview=full&geometries=geojson`;
+                const res = await fetch(url);
+                const data = await res.json();
+                if (data.routes && data.routes[0]) {
+                    return {
+                        km: Math.max(0.1, Math.round((data.routes[0].distance / 1000) * 10) / 10),
+                        mins: Math.max(1, Math.round(data.routes[0].duration / 60)),
+                        coords: data.routes[0].geometry.coordinates.map(([lon, la]) => [la, lon])
+                    };
+                }
+            } catch {}
+            return null;
+        }
+
+        function closeRidePreviewModal() {
+            previewRideId = null;
+            previewRouteSeq++;
+            document.getElementById("ride-preview-modal").classList.add("hidden");
+        }
+
+        async function openRidePreviewModal(ride) {
+            if (!ride || !ride.origin || !ride.destination) {
+                showToast("No hay coordenadas disponibles para este pedido.", "error");
+                return;
+            }
+
+            previewRideId = ride.id;
+            const seq = ++previewRouteSeq;
+            const modal = document.getElementById("ride-preview-modal");
+            modal.classList.remove("hidden");
+
+            const isAuto = ride.vehicleType === "auto";
+            const vEmoji = isAuto ? "🚗" : "🏍️";
+            const badges = [];
+            if (ride.serviceType === "delivery") {
+                badges.push(`<span class="tag-badge pkg">📦 ENVÍO ${isAuto ? "AUTO" : "MOTO"}</span>`);
+            } else if (isAuto) {
+                badges.push(`<span class="tag-badge stop">🚗 VIAJE AUTO</span>`);
+            } else {
+                badges.push(`<span class="tag-badge stop">🏍️ VIAJE MOTO</span>`);
+            }
+            if (ride.scheduledFor) badges.push(`<span class="tag-badge sched">📅 ${escHtml(ride.scheduledFor.replace("T", " "))}</span>`);
+            if (ride.isRainTariff) badges.push(`<span class="tag-badge rain">🌧️ LLUVIA</span>`);
+            if (ride.isNightTariff) badges.push(`<span class="tag-badge night">🌙 NOCTURNA</span>`);
+
+            document.getElementById("prev-badges").innerHTML = badges.join("");
+            document.getElementById("prev-passenger").textContent = `🧍 ${ride.passengerName || "Pasajero"}`;
+            document.getElementById("prev-fare").textContent = `$${Number(ride.fare || 0).toLocaleString("es-AR")}`;
+            document.getElementById("prev-pay").textContent = `💳 ${ride.paymentMethod || "Efectivo"}`;
+
+            const pkgBox = document.getElementById("prev-pkg-box");
+            if (ride.packageNotes) {
+                const wTxt = ride.packageWeightKg ? ` · ⚖️ ~${ride.packageWeightKg} kg` : "";
+                pkgBox.style.display = "block";
+                pkgBox.textContent = `📦 Paquete: ${ride.packageNotes}${wTxt}`;
+            } else {
+                pkgBox.style.display = "none";
+            }
+
+            const prox = getPickupProximity(ride);
+            const pickupMetaEl = document.getElementById("prev-pickup-meta");
+            pickupMetaEl.textContent = prox
+                ? `Subida · ~${prox.mins} min (${prox.km} km desde tu ubicación)`
+                : "Punto de subida (activá GPS para ver distancia)";
+            document.getElementById("prev-origin-addr").textContent = ride.origin.label || "Origen";
+
+            const stopRow = document.getElementById("prev-stop-row");
+            if (ride.stop) {
+                stopRow.style.display = "flex";
+                document.getElementById("prev-stop-addr").textContent = ride.stop.label || "Parada";
+            } else {
+                stopRow.style.display = "none";
+            }
+
+            const estTripMins = Math.max(2, Math.round(Number(ride.distanceKm || 1) * 2.4));
+            const tripMetaEl = document.getElementById("prev-trip-meta");
+            tripMetaEl.textContent = `Destino · ~${estTripMins} min (${ride.distanceKm || "?"} km de viaje)`;
+            document.getElementById("prev-dest-addr").textContent = ride.destination.label || "Destino";
+
+            const travelMode = (driverProfile?.vehicleType === "auto") ? "driving" : "motorcycle";
+            const wpList = [];
+            if (driverStandbyLocation) {
+                wpList.push(`${ride.origin.lat},${ride.origin.lng}`);
+                if (ride.stop) wpList.push(`${ride.stop.lat},${ride.stop.lng}`);
+                const wpParam = wpList.length ? `&waypoints=${encodeURIComponent(wpList.join("|"))}` : "";
+                document.getElementById("btn-prev-gmaps").href =
+                    `https://www.google.com/maps/dir/?api=1&origin=${driverStandbyLocation.lat},${driverStandbyLocation.lng}&destination=${ride.destination.lat},${ride.destination.lng}${wpParam}&travelmode=${travelMode}`;
+            } else {
+                const wpParam = ride.stop ? `&waypoints=${ride.stop.lat},${ride.stop.lng}` : "";
+                document.getElementById("btn-prev-gmaps").href =
+                    `https://www.google.com/maps/dir/?api=1&origin=${ride.origin.lat},${ride.origin.lng}&destination=${ride.destination.lat},${ride.destination.lng}${wpParam}&travelmode=${travelMode}`;
+            }
+
+            const acceptBtn = document.getElementById("btn-prev-accept");
+            acceptBtn.disabled = Boolean(currentRideId);
+            acceptBtn.textContent = "✅ ACEPTAR PEDIDO";
+
+            // INICIALIZAR O REFRESCAR MAPA LEAFLET
+            if (!previewMap) {
+                previewMap = L.map("preview-map", { zoomControl: false }).setView([ride.origin.lat, ride.origin.lng], 14);
+                L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                    attribution: "&copy; OSM",
+                    maxZoom: 19
+                }).addTo(previewMap);
+                previewLayerGroup = L.layerGroup().addTo(previewMap);
+            } else {
+                previewLayerGroup.clearLayers();
+            }
+
+            const allBoundsPts = [
+                [ride.origin.lat, ride.origin.lng],
+                [ride.destination.lat, ride.destination.lng]
+            ];
+
+            L.marker([ride.origin.lat, ride.origin.lng], { icon: makePreviewIcon("🟢", 24, 12), zIndexOffset: 500 })
+                .bindTooltip("Subida", { permanent: true, direction: "top", offset: [0, -10], className: "preview-map-tooltip" })
+                .addTo(previewLayerGroup);
+
+            if (ride.stop) {
+                allBoundsPts.push([ride.stop.lat, ride.stop.lng]);
+                L.marker([ride.stop.lat, ride.stop.lng], { icon: makePreviewIcon("🟡", 24, 12), zIndexOffset: 520 })
+                    .bindTooltip("Parada", { direction: "top", offset: [0, -10], className: "preview-map-tooltip" })
+                    .addTo(previewLayerGroup);
+            }
+
+            L.marker([ride.destination.lat, ride.destination.lng], { icon: makePreviewIcon("📍", 28, 28), zIndexOffset: 550 })
+                .bindTooltip("Destino", { permanent: true, direction: "top", offset: [0, -24], className: "preview-map-tooltip" })
+                .addTo(previewLayerGroup);
+
+            let driverToPickupLine = null;
+            if (driverStandbyLocation) {
+                allBoundsPts.push([driverStandbyLocation.lat, driverStandbyLocation.lng]);
+                L.marker([driverStandbyLocation.lat, driverStandbyLocation.lng], { icon: makePreviewIcon(vEmoji, 28, 14), zIndexOffset: 600 })
+                    .bindTooltip("Vos", { permanent: true, direction: "top", offset: [0, -12], className: "preview-map-tooltip" })
+                    .addTo(previewLayerGroup);
+
+                driverToPickupLine = L.polyline(
+                    [[driverStandbyLocation.lat, driverStandbyLocation.lng], [ride.origin.lat, ride.origin.lng]],
+                    { color: "#3b82f6", weight: 4, opacity: 0.85, dashArray: "7, 7" }
+                ).addTo(previewLayerGroup);
+            }
+
+            const tripWaypoints = [ride.origin];
+            if (ride.stop) tripWaypoints.push(ride.stop);
+            tripWaypoints.push(ride.destination);
+
+            let tripLine = L.polyline(
+                tripWaypoints.map((p) => [p.lat, p.lng]),
+                { color: "#f59e0b", weight: 5, opacity: 0.92 }
+            ).addTo(previewLayerGroup);
+
+            setTimeout(() => {
+                if (!previewMap) return;
+                previewMap.invalidateSize();
+                previewMap.fitBounds(L.latLngBounds(allBoundsPts), { padding: [36, 36], maxZoom: 16 });
+            }, 80);
+
+            // CARGAR RUTAS REALES POR CALLES EN PARALELO (OSRM)
+            const [pickupRoute, tripRoute] = await Promise.all([
+                driverStandbyLocation ? fetchOsrmSegment([driverStandbyLocation, ride.origin]) : Promise.resolve(null),
+                fetchOsrmSegment(tripWaypoints)
+            ]);
+
+            if (seq !== previewRouteSeq || previewRideId !== ride.id) return;
+
+            if (pickupRoute && driverToPickupLine) {
+                driverToPickupLine.setLatLngs(pickupRoute.coords);
+                pickupMetaEl.textContent = `Subida · ${pickupRoute.mins} min (${pickupRoute.km} km hasta el pasajero)`;
+            }
+            if (tripRoute && tripLine) {
+                tripLine.setLatLngs(tripRoute.coords);
+                tripMetaEl.textContent = `Destino · ${tripRoute.mins} min (${tripRoute.km} km de viaje)`;
+            }
+        }
+
+        document.getElementById("btn-close-preview").addEventListener("click", closeRidePreviewModal);
+        document.getElementById("ride-preview-modal").addEventListener("click", (e) => {
+            if (e.target.id === "ride-preview-modal") closeRidePreviewModal();
+        });
+        document.getElementById("btn-prev-accept").addEventListener("click", async () => {
+            if (!previewRideId) return;
+            await acceptRideById(previewRideId, document.getElementById("btn-prev-accept"));
+        });
 
         // MODAL CENTRO DE AYUDA CHOFER
         function updateHelpSupportWhatsApp() {
@@ -1577,27 +2206,47 @@
             if (driverProfile) renderDriverHistoryAndStats(lastSnapshotRides);
         });
 
-        async function syncDriverToFirebase(profile, uploadedNewDni = false) {
+        async function syncDriverToFirebase(profile, uploadedNewDni = false, preloadedServerData = undefined) {
             const safeId = profile.id || buildDriverId(profile.dni, profile.phone, profile.plate);
             profile.id = safeId;
 
-            if (uploadedNewDni && dniFrontDataUrl && dniBackDataUrl) {
-                await set(ref(db, `dni_docs/${safeId}`), {
-                    front: dniFrontDataUrl,
-                    back: dniBackDataUrl,
-                    driverName: profile.name,
-                    driverDni: profile.dni,
-                    docType: "licencia_conducir",
-                    uploadedAt: Date.now()
-                });
+            const drvRef = ref(db, `drivers/${safeId}`);
+            let prev = preloadedServerData;
+            if (prev === undefined) {
+                const snap = await get(drvRef);
+                prev = snap.exists() ? snap.val() : null;
+            }
+
+            // Si el chofer ya tiene licencia verificada (y no se pidió resubida), no sobrescribimos dni_docs
+            const alreadyVerifiedOnServer = Boolean(prev && prev.dniVerified === true && prev.dniUploaded !== false);
+
+            if (uploadedNewDni && dniFrontDataUrl && dniBackDataUrl && !alreadyVerifiedOnServer) {
+                try {
+                    await set(ref(db, `dni_docs/${safeId}`), {
+                        front: dniFrontDataUrl,
+                        back: dniBackDataUrl,
+                        driverName: profile.name,
+                        driverDni: profile.dni,
+                        docType: "licencia_conducir",
+                        uploadedAt: Date.now()
+                    });
+                    profile.dniUploaded = true;
+                } catch (dniErr) {
+                    // Si ya tenía licencia subida antes, no bloqueamos el acceso a su cuenta
+                    if (prev && prev.dniUploaded === true) {
+                        console.warn("Licencia ya existente en servidor, se conserva la anterior:", dniErr);
+                        profile.dniUploaded = true;
+                    } else {
+                        throw dniErr;
+                    }
+                }
+            } else if (prev && prev.dniUploaded === true) {
                 profile.dniUploaded = true;
             }
 
             localStorage.setItem("motoya_driver_profile", JSON.stringify(profile));
 
-            const drvRef = ref(db, `drivers/${safeId}`);
-            const snap = await get(drvRef);
-            if (!snap.exists()) {
+            if (!prev) {
                 await set(drvRef, {
                     id: safeId,
                     name: profile.name,
@@ -1621,7 +2270,6 @@
                     createdAt: Date.now()
                 });
             } else {
-                const prev = snap.val();
                 await update(drvRef, {
                     id: safeId,
                     name: profile.name,
@@ -1654,7 +2302,7 @@
                         localStorage.setItem("motoya_driver_profile", JSON.stringify(driverProfile));
                     }
                     setOnlineState(false);
-                    openSetupForm(true);
+                    openSetupForm(true, true);
                     showToast("📷 La administración solicitó que cargues las fotos de tu Licencia de Conducir.", "error");
                     return;
                 }
@@ -1687,12 +2335,13 @@
             });
         }
 
-        function openSetupForm(forceDniUpload = false) {
+        function openSetupForm(forceDniUpload = false, hideQuickLogin = false) {
             fillProfileForm(driverProfile);
             updateVehicleFormUI(driverProfile?.vehicleType || selectedVehicleType);
             updateCityDisplays();
             const hasDni = Boolean(driverProfile?.dniUploaded) && !forceDniUpload;
             document.getElementById("dni-existing-badge").style.display = hasDni ? "inline-flex" : "none";
+            document.getElementById("quick-login-box").style.display = hideQuickLogin ? "none" : "flex";
             document.getElementById("drv-accept-rules").checked = Boolean(driverProfile?.termsAccepted);
             syncRulesCheckboxUI();
 
@@ -1743,15 +2392,6 @@
                 return;
             }
 
-            const alreadyHasDni = Boolean(driverProfile?.dniUploaded) && driverServerState.dniUploaded !== false;
-            const hasNewPhotos = Boolean(dniFrontDataUrl && dniBackDataUrl);
-
-            if (!alreadyHasDni && !hasNewPhotos) {
-                showToast("📷 Subí las 2 fotos de tu Licencia de Conducir (frente y dorso) para continuar.", "error");
-                document.getElementById("box-dni-front").scrollIntoView({ behavior: "smooth", block: "center" });
-                return;
-            }
-
             if (!accepted) {
                 const acceptBox = document.getElementById("rules-accept-box");
                 acceptBox.classList.add("error-flash");
@@ -1762,35 +2402,58 @@
 
             const btn = document.getElementById("btn-save-driver");
             btn.disabled = true;
-            btn.textContent = hasNewPhotos ? "SUBIENDO LICENCIA Y GUARDANDO..." : "GUARDANDO...";
+            btn.textContent = "VERIFICANDO DATOS...";
 
             const cleanId = buildDriverId(dni, phone, plate);
-            driverProfile = {
-                id: cleanId,
-                name,
-                dni,
-                vehicleType: selectedVehicleType,
-                moto,
-                plate,
-                phone,
-                cityId: selectedCity.id,
-                cityName: selectedCity.nombre,
-                cityProvincia: selectedCity.provincia || "Misiones",
-                dniUploaded: alreadyHasDni || hasNewPhotos,
-                termsAccepted: true,
-                termsVersion: DRIVER_TERMS_VERSION,
-                termsAcceptedAt: Date.now()
-            };
 
             try {
-                await syncDriverToFirebase(driverProfile, hasNewPhotos);
+                // Consultar Firebase antes de exigir fotos (por si el chofer ya existía y cambió de navegador)
+                const existingSnap = await get(ref(db, `drivers/${cleanId}`));
+                const existingServer = existingSnap.exists() ? existingSnap.val() : null;
+                const serverHasDni = Boolean(existingServer && existingServer.dniUploaded === true);
+                const alreadyHasDni = serverHasDni || (Boolean(driverProfile?.dniUploaded) && driverServerState.dniUploaded !== false);
+                const hasNewPhotos = Boolean(dniFrontDataUrl && dniBackDataUrl);
+
+                if (!alreadyHasDni && !hasNewPhotos) {
+                    showToast("📷 Subí las 2 fotos de tu Licencia de Conducir (frente y dorso) para continuar.", "error");
+                    document.getElementById("box-dni-front").scrollIntoView({ behavior: "smooth", block: "center" });
+                    return;
+                }
+
+                btn.textContent = (hasNewPhotos && !(existingServer && existingServer.dniVerified))
+                    ? "SUBIENDO LICENCIA Y GUARDANDO..."
+                    : "GUARDANDO...";
+
+                driverProfile = {
+                    id: cleanId,
+                    name,
+                    dni,
+                    vehicleType: selectedVehicleType,
+                    moto,
+                    plate,
+                    phone,
+                    cityId: selectedCity.id,
+                    cityName: selectedCity.nombre,
+                    cityProvincia: selectedCity.provincia || "Misiones",
+                    dniUploaded: alreadyHasDni || hasNewPhotos,
+                    termsAccepted: true,
+                    termsVersion: DRIVER_TERMS_VERSION,
+                    termsAcceptedAt: Date.now()
+                };
+
+                await syncDriverToFirebase(driverProfile, hasNewPhotos, existingServer);
                 dniFrontDataUrl = null;
                 dniBackDataUrl = null;
-                showToast("✅ Registro enviado correctamente.", "success");
+                showToast(
+                    existingServer
+                        ? "✅ ¡Cuenta recuperada y datos guardados!"
+                        : "✅ Registro enviado correctamente.",
+                    "success"
+                );
                 loadDashboard();
             } catch (err) {
                 console.error(err);
-                showToast("❌ Error al guardar. Verificá las reglas de Firebase.", "error");
+                showToast("❌ Error al guardar. Revisá tu conexión e intentá de nuevo.", "error");
             } finally {
                 btn.disabled = false;
                 btn.textContent = "GUARDAR Y ENVIAR REGISTRO";
@@ -1803,7 +2466,7 @@
                 return;
             }
             setOnlineState(false);
-            openSetupForm(false);
+            openSetupForm(false, true);
         });
 
         function fillProfileForm(p) {
@@ -1864,12 +2527,15 @@
             btn.style.fontSize = "0.74rem";
 
             if (isOnline && !currentRideId) {
+                startStandbyGps();
                 if (typeof window.activarPushChofer === "function") {
                     const drvCity = driverProfile?.cityId || selectedCity.id;
                     const drvVehicle = driverProfile?.vehicleType || selectedVehicleType;
                     window.activarPushChofer(drvCity, drvVehicle, true);
                 }
             } else {
+                stopStandbyGps();
+                closeRidePreviewModal();
                 if (typeof window.desactivarPushChofer === "function") {
                     window.desactivarPushChofer();
                 }
@@ -1937,7 +2603,23 @@
                 return;
             }
 
-            const searching = allRides.filter(rideMatchesDriverScope).reverse();
+            let searching = allRides.filter(rideMatchesDriverScope).reverse();
+
+            // Si el mapa previo está abierto y el pedido dejó de estar disponible, cerrarlo
+            if (previewRideId && !searching.some((r) => r.id === previewRideId)) {
+                closeRidePreviewModal();
+                showToast("⚠️ Ese pedido ya fue tomado o cancelado.", "error");
+            }
+
+            // Ordenar por cercanía si hay GPS local del chofer
+            if (driverStandbyLocation && searching.length > 1) {
+                searching = [...searching].sort((a, b) => {
+                    const pa = getPickupProximity(a);
+                    const pb = getPickupProximity(b);
+                    return (pa ? pa.km : 9999) - (pb ? pb.km : 9999);
+                });
+            }
+
             badge.textContent = searching.length;
             badge.classList.toggle("visible", searching.length > 0);
 
@@ -1969,6 +2651,11 @@
                 if (r.isRainTariff) badges.push(`<span class="tag-badge rain">🌧️ LLUVIA</span>`);
                 if (r.isNightTariff) badges.push(`<span class="tag-badge night">🌙 NOCTURNA</span>`);
 
+                const prox = getPickupProximity(r);
+                const proxBadge = prox
+                    ? `<div class="dist-pill ${prox.level}">📍 A ${prox.km} km de vos (~${prox.mins} min)</div>`
+                    : "";
+
                 const weightTag = r.packageWeightKg ? ` · <strong>⚖️ ~${escHtml(r.packageWeightKg)} kg</strong>` : "";
 
                 return `
@@ -1979,6 +2666,7 @@
                             $${Number(r.fare).toLocaleString("es-AR")}
                         </span>
                     </div>
+                    ${proxBadge}
                     <div style="font-size:0.84rem; font-weight:800;">🧍 ${escHtml(r.passengerName)}</div>
                     ${r.packageNotes ? `<div style="font-size:0.74rem; color:#a7f3d0; background:rgba(16,185,129,0.1); padding:6px 8px; border-radius:7px;">📦 <strong>Paquete:</strong> ${escHtml(r.packageNotes)}${weightTag}</div>` : ""}
                     <div class="ride-route-line">
@@ -1987,11 +2675,16 @@
                         <div>🔴 <strong>Destino:</strong> ${escHtml(r.destination?.label)}</div>
                     </div>
                     <div style="font-size:0.7rem; color:var(--text-muted);">
-                        📏 ${r.distanceKm} km · 💳 ${escHtml(r.paymentMethod)}
+                        📏 Viaje: ${r.distanceKm} km · 💳 ${escHtml(r.paymentMethod)}
                     </div>
-                    <button type="button" class="btn btn-accent" data-accept-id="${escHtml(r.id)}" ${currentRideId ? "disabled" : ""}>
-                        ✅ ACEPTAR PEDIDO
-                    </button>
+                    <div class="ride-card-actions">
+                        <button type="button" class="btn btn-blue" data-preview-id="${escHtml(r.id)}">
+                            🗺️ Ver mapa
+                        </button>
+                        <button type="button" class="btn btn-accent" data-accept-id="${escHtml(r.id)}" ${currentRideId ? "disabled" : ""}>
+                            ✅ ACEPTAR
+                        </button>
+                    </div>
                 </div>`;
             }).join("");
         }
@@ -2111,20 +2804,22 @@
             }
         }
 
-        document.getElementById("rides-feed").addEventListener("click", async (e) => {
-            const btn = e.target.closest("button[data-accept-id]");
-            if (!btn || currentRideId) return;
+        async function acceptRideById(rideId, btn) {
+            if (!rideId || currentRideId) return;
 
             if (isDebtBlocked()) {
                 showToast("🔒 Alcanzaste el tope de comisión. Rendí el saldo antes de tomar nuevos pedidos.", "error");
+                closeRidePreviewModal();
                 setOnlineState(false);
                 switchDriverTab("caja");
                 return;
             }
 
-            const rideId = btn.dataset.acceptId;
-            btn.disabled = true;
-            btn.textContent = "TOMANDO PEDIDO...";
+            const prevLabel = btn ? btn.textContent : "";
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = "TOMANDO...";
+            }
 
             try {
                 const tx = await runTransaction(ref(db, `rides/${rideId}`), (ride) => {
@@ -2139,9 +2834,16 @@
 
                 if (!tx.committed) {
                     showToast("❌ Otro conductor ya tomó este pedido.", "error");
+                    closeRidePreviewModal();
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.textContent = prevLabel;
+                    }
                     return;
                 }
 
+                closeRidePreviewModal();
+                stopStandbyGps();
                 currentRideId = rideId;
                 localStorage.setItem("motoya_driver_active_ride", rideId);
                 if (typeof window.desactivarPushChofer === "function") {
@@ -2153,6 +2855,23 @@
             } catch (err) {
                 console.error(err);
                 showToast("❌ Error al aceptar pedido.", "error");
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = prevLabel;
+                }
+            }
+        }
+
+        document.getElementById("rides-feed").addEventListener("click", async (e) => {
+            const prevBtn = e.target.closest("button[data-preview-id]");
+            if (prevBtn) {
+                const found = lastSnapshotRides.find((r) => r.id === prevBtn.dataset.previewId);
+                if (found) openRidePreviewModal(found);
+                return;
+            }
+            const acceptBtn = e.target.closest("button[data-accept-id]");
+            if (acceptBtn) {
+                await acceptRideById(acceptBtn.dataset.acceptId, acceptBtn);
             }
         });
 
@@ -2166,6 +2885,7 @@
             gpsWatchId = navigator.geolocation.watchPosition(
                 (pos) => {
                     const now = Date.now();
+                    driverStandbyLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude, updatedAt: now };
                     if (now - lastGpsSentAt < 3500) return;
                     lastGpsSentAt = now;
                     update(ref(db, `rides/${rideId}/driverLocation`), {
@@ -2309,6 +3029,7 @@
             updateDebtLimitUI();
 
             if (isOnline && !isDebtBlocked() && driverServerState.status !== "suspended" && driverServerState.status !== "pending") {
+                startStandbyGps();
                 if (typeof window.activarPushChofer === "function") {
                     window.activarPushChofer(driverProfile?.cityId || selectedCity.id, driverProfile?.vehicleType || selectedVehicleType, false);
                 }
@@ -2325,7 +3046,7 @@
             }
             syncDriverToFirebase(driverProfile, false).finally(loadDashboard);
         } else if (driverProfile) {
-            openSetupForm(!driverProfile.dniUploaded);
+            openSetupForm(!driverProfile.dniUploaded, true);
             showToast("📷 Subí frente y dorso de tu Licencia de Conducir para completar tu verificación.", "error");
         }
     </script>
