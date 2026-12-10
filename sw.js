@@ -1,4 +1,4 @@
-const CACHE_NAME = "motoya-sv-v1";
+const CACHE_NAME = "motoya-v2";
 const STATIC_ASSETS = [
     "./",
     "./index.html",
@@ -25,6 +25,24 @@ self.addEventListener("activate", (event) => {
     self.clients.claim();
 });
 
+// Al tocar la notificación arriba, abre o enfoca el panel del conductor
+self.addEventListener("notificationclick", (event) => {
+    event.notification.close();
+    const targetUrl = (event.notification.data && event.notification.data.url) || "./conductor.html";
+    event.waitUntil(
+        clients.matchAll({ type: "window", includeUncontrolled: true }).then((windowClients) => {
+            for (const client of windowClients) {
+                if (client.url.includes("conductor.html") && "focus" in client) {
+                    return client.focus();
+                }
+            }
+            if (clients.openWindow) {
+                return clients.openWindow(targetUrl);
+            }
+        })
+    );
+});
+
 // Estrategia Network-First solo para archivos propios (Firebase y mapas siempre van en vivo)
 self.addEventListener("fetch", (event) => {
     const req = event.request;
@@ -32,6 +50,7 @@ self.addEventListener("fetch", (event) => {
 
     const url = new URL(req.url);
     if (url.origin !== self.location.origin) return;
+    if (url.pathname.includes("OneSignalSDKWorker")) return;
 
     event.respondWith(
         fetch(req)
