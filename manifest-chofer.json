@@ -1,8 +1,8 @@
 {
   "id": "/moto-sanvicente/conductor.html",
-  "name": "MotoYa Chofer - San Vicente",
+  "name": "MotoYa Chofer - Viajes y Envíos",
   "short_name": "MotoYa Chofer",
-  "description": "Panel de conductores de MotoYa San Vicente",
+  "description": "Panel de conductores de MotoYa - Viajes y Envíos",
   "start_url": "./conductor.html",
   "scope": "./conductor.html",
   "display": "standalone",
