@@ -20,7 +20,11 @@
                 await OneSignal.init({
                     appId: "c3955d7f-bd03-4b8f-b5c7-137baa067e9d",
                     serviceWorkerParam: { scope: "/moto-sanvicente/onesignal/" },
-                    serviceWorkerPath: "moto-sanvicente/OneSignalSDKWorker.js"
+                    serviceWorkerPath: "moto-sanvicente/OneSignalSDKWorker.js",
+                    welcomeNotification: {
+                        title: "MotoYa Chofer",
+                        message: "✅ ¡Listo! Ya podés recibir alertas de viajes y envíos."
+                    }
                 });
             } catch (err) {
                 console.warn("OneSignal init:", err);
@@ -41,7 +45,7 @@
                         await OneSignal.User.PushSubscription.optIn();
                     }
                     if (OneSignal.User) {
-                        OneSignal.User.addTags({
+                        await OneSignal.User.addTags({
                             rol: "chofer",
                             online: "si",
                             localidad: zonaVehiculo
@@ -54,10 +58,10 @@
         };
 
         window.desactivarPushChofer = function() {
-            window.OneSignalDeferred.push(function(OneSignal) {
+            window.OneSignalDeferred.push(async function(OneSignal) {
                 try {
                     if (OneSignal.User) {
-                        OneSignal.User.addTags({ online: "no" });
+                        await OneSignal.User.addTags({ online: "no" });
                     }
                 } catch (err) {
                     console.warn("OneSignal desactivarPushChofer:", err);
@@ -749,7 +753,7 @@
         <div class="brand-group">
             <span class="brand-logo" id="drv-brand-logo">🏍️ CHOFER MOTOYA</span>
             <button type="button" id="btn-open-city" class="city-tag city-tag-btn" title="Cambiar localidad">
-                📍 SAN VICENTE ▾
+                📍 LOCALIDAD ▾
             </button>
         </div>
         <div class="topbar-actions">
@@ -992,7 +996,7 @@
 
                 <div id="available-rides-section" class="panel-card">
                     <div class="panel-title">
-                        <span id="feed-city-title">📡 Pedidos en San Vicente</span>
+                        <span id="feed-city-title">📡 Pedidos en tu localidad</span>
                         <span id="rain-banner-drv" class="tag-badge rain" style="display: none;">🌧️ Lluvia activa</span>
                     </div>
                     <div id="gps-sort-bar" class="gps-sort-bar">
@@ -1331,6 +1335,7 @@
         const DEFAULT_PAY_DAY = "Todos los lunes";
         const DEFAULT_MAX_DEBT = 10000;
         const DRIVER_TERMS_VERSION = "v2-legal";
+        const DRIVER_ONLINE_KEY = "motoya_driver_online";
 
         let adminPct = DEFAULT_ADMIN_PCT;
         let commissionPayDay = DEFAULT_PAY_DAY;
@@ -1407,22 +1412,98 @@
             setTimeout(() => toast.remove(), 3100);
         }
 
+        // AUDIO DE ALERTA A MÁXIMO VOLUMEN + VIBRACIÓN
+        let sharedAlertAudioCtx = null;
+
+        function unlockAlertAudio() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                if (!sharedAlertAudioCtx) {
+                    sharedAlertAudioCtx = new AudioCtx();
+                }
+                if (sharedAlertAudioCtx.state === "suspended") {
+                    sharedAlertAudioCtx.resume().catch(() => {});
+                }
+            } catch {}
+        }
+
         function playAlertBeep() {
             try {
-                const AudioContext = window.AudioContext || window.webkitAudioContext;
-                const ac = new AudioContext();
-                [880, 1174, 1318].forEach((freq, idx) => {
+                if (navigator.vibrate) {
+                    navigator.vibrate([300, 120, 300, 120, 450]);
+                }
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ac = sharedAlertAudioCtx || new AudioCtx();
+                sharedAlertAudioCtx = ac;
+                if (ac.state === "suspended") {
+                    ac.resume().catch(() => {});
+                }
+
+                // Doble secuencia de alerta bien fuerte y clara (volumen máximo)
+                const notes = [
+                    { f: 980, t: 0.00, d: 0.22 },
+                    { f: 1320, t: 0.16, d: 0.22 },
+                    { f: 1660, t: 0.32, d: 0.32 },
+                    { f: 980, t: 0.72, d: 0.22 },
+                    { f: 1320, t: 0.88, d: 0.22 },
+                    { f: 1660, t: 1.04, d: 0.38 }
+                ];
+
+                notes.forEach(({ f, t, d }) => {
                     const osc = ac.createOscillator();
                     const gain = ac.createGain();
-                    osc.frequency.setValueAtTime(freq, ac.currentTime + idx * 0.14);
-                    gain.gain.setValueAtTime(0.32, ac.currentTime + idx * 0.14);
-                    gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + idx * 0.14 + 0.25);
+                    osc.type = "triangle";
+                    osc.frequency.setValueAtTime(f, ac.currentTime + t);
+                    gain.gain.setValueAtTime(1.0, ac.currentTime + t);
+                    gain.gain.exponentialRampToValueAtTime(0.01, ac.currentTime + t + d);
                     osc.connect(gain);
                     gain.connect(ac.destination);
-                    osc.start(ac.currentTime + idx * 0.14);
-                    osc.stop(ac.currentTime + idx * 0.14 + 0.26);
+                    osc.start(ac.currentTime + t);
+                    osc.stop(ac.currentTime + t + d + 0.02);
                 });
             } catch {}
+        }
+
+        // NOTIFICACIÓN DEL SISTEMA ARRIBA EN EL CELULAR (CON ORIGEN Y DESTINO)
+        async function mostrarNotificacionPedido(ride) {
+            try {
+                if (!ride || !("Notification" in window) || Notification.permission !== "granted") return;
+
+                const isAuto = ride.vehicleType === "auto";
+                const vLabel = isAuto ? "Auto" : "Moto";
+                const tipoTxt = ride.serviceType === "delivery" ? `Envío en ${vLabel}` : `Viaje en ${vLabel}`;
+                const montoTxt = `$${Number(ride.fare || 0).toLocaleString("es-AR")}`;
+                const origenTxt = ride.origin?.label || ride.cityName || "Origen";
+                const destinoTxt = ride.destination?.label || "Destino";
+                const progTxt = ride.scheduledFor ? "📅 Programado · " : "";
+
+                const titulo = `🚨 ¡Nuevo ${tipoTxt}! (${montoTxt})`;
+                const body = `${progTxt}De ${origenTxt} a ${destinoTxt}. Tocá para aceptar.`;
+                const options = {
+                    body,
+                    icon: "./icon.svg",
+                    badge: "./icon.svg",
+                    vibrate: [300, 120, 300, 120, 450],
+                    tag: `motoya-ride-${ride.id}`,
+                    renotify: true,
+                    requireInteraction: true,
+                    data: { url: "./conductor.html" }
+                };
+
+                if ("serviceWorker" in navigator) {
+                    const reg = await navigator.serviceWorker.getRegistration("./");
+                    if (reg && typeof reg.showNotification === "function") {
+                        await reg.showNotification(titulo, options);
+                        return;
+                    }
+                }
+
+                new Notification(titulo, { body, icon: "./icon.svg", tag: options.tag });
+            } catch (err) {
+                console.warn("Notificación local:", err);
+            }
         }
 
         // RECUPERAR CUENTA EXISTENTE POR DNI (CAMBIO DE NAVEGADOR / APP INSTALADA)
@@ -2331,6 +2412,8 @@
 
                 if ((isSuspended || isPending) && isOnline) {
                     setOnlineState(false);
+                } else if (!isSuspended && !isPending && !isOnline && !currentRideId && !isDebtBlocked() && localStorage.getItem(DRIVER_ONLINE_KEY) === "1") {
+                    setOnlineState(true, false);
                 }
             });
         }
@@ -2370,7 +2453,7 @@
 
             if (currentRideId) {
                 switchDriverTab("pedidos");
-                setOnlineState(true);
+                setOnlineState(true, false);
                 attachActiveRide(currentRideId);
             }
         }
@@ -2501,7 +2584,7 @@
             renderDriverHistoryAndStats(lastSnapshotRides);
         });
 
-        function setOnlineState(state) {
+        function setOnlineState(state, askPermission = true) {
             if (state && driverServerState.status === "suspended") {
                 showToast("⛔ Tu cuenta está suspendida o bloqueada por administración.", "error");
                 return;
@@ -2516,6 +2599,8 @@
                 return;
             }
             isOnline = state;
+            localStorage.setItem(DRIVER_ONLINE_KEY, isOnline ? "1" : "0");
+
             document.getElementById("online-dot").classList.toggle("online", isOnline);
             document.getElementById("online-label").textContent = isOnline ? "EN LÍNEA (RECIBIENDO)" : "DESCONECTADO";
 
@@ -2531,7 +2616,7 @@
                 if (typeof window.activarPushChofer === "function") {
                     const drvCity = driverProfile?.cityId || selectedCity.id;
                     const drvVehicle = driverProfile?.vehicleType || selectedVehicleType;
-                    window.activarPushChofer(drvCity, drvVehicle, true);
+                    window.activarPushChofer(drvCity, drvVehicle, askPermission);
                 }
             } else {
                 stopStandbyGps();
@@ -2549,7 +2634,8 @@
                 showToast("Tenés un viaje activo en curso.", "error");
                 return;
             }
-            setOnlineState(!isOnline);
+            unlockAlertAudio();
+            setOnlineState(!isOnline, true);
         });
 
         function startListeningAllRides() {
@@ -2630,10 +2716,15 @@
                 return;
             }
 
-            let hasNew = false;
-            searching.forEach((r) => { if (!knownRideIds.has(r.id)) hasNew = true; });
+            const newRides = [];
+            searching.forEach((r) => {
+                if (!knownRideIds.has(r.id)) newRides.push(r);
+            });
             knownRideIds = new Set(searching.map((r) => r.id));
-            if (hasNew && !currentRideId) playAlertBeep();
+            if (newRides.length && !currentRideId) {
+                playAlertBeep();
+                newRides.slice(0, 2).forEach((r) => mostrarNotificacionPedido(r));
+            }
 
             feed.innerHTML = searching.map((r) => {
                 const isAuto = r.vehicleType === "auto";
