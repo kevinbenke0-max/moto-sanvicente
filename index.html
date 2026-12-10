@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>MotoYa - Pedí tu Moto o Auto</title>
+    <title>MotoYa - Viajes y Envíos</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="style.css">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet">
@@ -16,14 +16,44 @@
             cursor: pointer;
             display: inline-flex;
             align-items: center;
-            gap: 3px;
-            max-width: 125px;
+            gap: 4px;
+            max-width: 148px;
+            border: 1.5px solid var(--accent-bright);
+            background: rgba(245, 158, 11, 0.14);
+            color: #fef3c7;
+            padding: 4px 8px;
+            border-radius: 999px;
+            transition: border-color 0.15s, background 0.15s, transform 0.15s;
+        }
+        .city-tag-btn:active { transform: scale(0.96); }
+        .city-btn-label {
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            transition: border-color 0.15s, background 0.15s;
+            min-width: 0;
         }
-        .city-tag-btn:active { transform: scale(0.96); }
+        .city-btn-caret {
+            flex-shrink: 0;
+            color: var(--accent-bright);
+            font-size: 0.78rem;
+            line-height: 1;
+        }
+        .btn-gps-city {
+            width: 100%;
+            background: rgba(245, 158, 11, 0.14);
+            border: 1.5px solid var(--accent-bright);
+            color: #fef3c7;
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.76rem;
+            font-weight: 800;
+            cursor: pointer;
+            text-align: center;
+            transition: transform 0.15s, background 0.15s;
+        }
+        .btn-gps-city:active { transform: scale(0.98); }
+        .btn-gps-city:disabled { opacity: 0.65; cursor: wait; }
         #service-type-row {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -272,7 +302,9 @@
         <div class="brand-group">
             <span class="brand-logo" id="brand-logo-txt">🏍️ MOTOYA</span>
             <button type="button" id="btn-open-city" class="city-tag city-tag-btn" title="Cambiar localidad">
-                📍 SAN VICENTE ▾
+                <span>📍</span>
+                <span id="city-btn-label" class="city-btn-label">LOCALIDAD</span>
+                <span class="city-btn-caret">▾</span>
             </button>
         </div>
         <div class="topbar-actions">
@@ -325,7 +357,7 @@
             <div class="point-selector-row">
                 <div class="point-box" id="box-origin">
                     <div class="point-label"><span>🟢 Origen</span></div>
-                    <div class="point-value" id="origin-text">Centro de San Vicente</div>
+                    <div class="point-value" id="origin-text">Ubicación de origen</div>
                 </div>
                 <div class="point-box active-target" id="box-dest">
                     <div class="point-label"><span>🔴 Destino</span></div>
@@ -556,19 +588,23 @@
     <div id="city-modal" class="modal-overlay hidden">
         <div class="modal-box">
             <div class="panel-title">
-                <span>📍 Elegí tu Localidad</span>
+                <span id="city-modal-title">📍 Elegí tu Localidad</span>
                 <button type="button" id="btn-close-city" class="mode-switch-link">✕</button>
             </div>
-            <p style="font-size: 0.72rem; color: var(--text-muted); line-height: 1.4;">
+            <p id="city-modal-desc" style="font-size: 0.72rem; color: var(--text-muted); line-height: 1.4;">
                 Tu elección queda guardada en el celular para centrar el mapa y mostrarte choferes de tu zona.
             </p>
+
+            <button type="button" id="btn-gps-city" class="btn-gps-city">
+                📍 Detectar mi ubicación con GPS
+            </button>
 
             <div id="city-list-grid" class="city-list-grid"></div>
 
             <div style="border-top: 1px solid var(--border); padding-top: 9px; display: flex; flex-direction: column; gap: 7px;">
                 <label class="input-label" for="custom-city-input">¿No está tu localidad? Buscala acá:</label>
                 <div class="search-bar-row">
-                    <input type="text" id="custom-city-input" class="field-input" placeholder="Ej: Eldorado, Leandro N. Alem...">
+                    <input type="text" id="custom-city-input" class="field-input" placeholder="Escribí tu ciudad o localidad...">
                     <button type="button" id="btn-find-custom-city" class="btn-search-go">Ubicar</button>
                 </div>
             </div>
@@ -727,13 +763,17 @@
             if (e.target.id === "help-modal") closeHelpModal();
         });
 
+        let cityConfirmed = false;
+
         function loadSavedCity() {
             try {
                 const raw = JSON.parse(localStorage.getItem("motoya_selected_city") || "null");
                 if (raw && raw.nombre && typeof raw.lat === "number" && typeof raw.lng === "number") {
+                    cityConfirmed = true;
                     return { ...raw, id: raw.id || normalizarIdCiudad(raw.nombre) };
                 }
             } catch {}
+            cityConfirmed = false;
             return { ...DEFAULT_CITIES[0] };
         }
 
@@ -869,7 +909,9 @@
         }
 
         function updateCityHeaderUI() {
-            document.getElementById("btn-open-city").textContent = `📍 ${currentCity.nombre.toUpperCase()} ▾`;
+            document.getElementById("city-btn-label").textContent = cityConfirmed
+                ? currentCity.nombre.toUpperCase()
+                : "ELEGIR ZONA";
             document.getElementById("origin-text").textContent = originPoint.label;
         }
         updateCityHeaderUI();
@@ -885,7 +927,7 @@
                         mapById.set(cid, {
                             id: cid,
                             nombre: c.nombre,
-                            provincia: c.provincia || "Misiones",
+                            provincia: c.provincia || "Argentina",
                             lat: Number(c.lat),
                             lng: Number(c.lng)
                         });
@@ -898,23 +940,43 @@
         function renderCityModalList() {
             const grid = document.getElementById("city-list-grid");
             grid.innerHTML = availableCities.map((c) => `
-                <button type="button" class="city-option-btn ${c.id === currentCity.id ? "selected" : ""}" data-city-id="${escHtml(c.id)}">
+                <button type="button" class="city-option-btn ${cityConfirmed && c.id === currentCity.id ? "selected" : ""}" data-city-id="${escHtml(c.id)}">
                     <span class="city-opt-name">📍 ${escHtml(c.nombre)}</span>
-                    <span class="city-opt-prov">${escHtml(c.provincia || "Misiones")}</span>
+                    <span class="city-opt-prov">${escHtml(c.provincia || "Argentina")}</span>
                 </button>
             `).join("");
         }
 
+        function openCityModal(isFirstVisit = false) {
+            const titleEl = document.getElementById("city-modal-title");
+            const descEl = document.getElementById("city-modal-desc");
+            const closeBtn = document.getElementById("btn-close-city");
+
+            if (isFirstVisit) {
+                titleEl.textContent = "👋 ¡Bienvenido! Elegí tu localidad";
+                descEl.textContent = "Seleccioná dónde estás para centrar el mapa y mostrarte choferes disponibles en tu zona.";
+                closeBtn.style.display = "none";
+            } else {
+                titleEl.textContent = "📍 Elegí tu Localidad";
+                descEl.textContent = "Tu elección queda guardada en el celular para centrar el mapa y mostrarte choferes de tu zona.";
+                closeBtn.style.display = "inline-flex";
+            }
+
+            renderCityModalList();
+            document.getElementById("city-modal").classList.remove("hidden");
+        }
+
         function selectCity(cityObj, resetRoute = true) {
+            cityConfirmed = true;
             currentCity = {
                 id: cityObj.id || normalizarIdCiudad(cityObj.nombre),
                 nombre: cityObj.nombre,
-                provincia: cityObj.provincia || "Misiones",
+                provincia: cityObj.provincia || "Argentina",
                 lat: Number(cityObj.lat),
                 lng: Number(cityObj.lng)
             };
             localStorage.setItem("motoya_selected_city", JSON.stringify(currentCity));
-            document.getElementById("btn-open-city").textContent = `📍 ${currentCity.nombre.toUpperCase()} ▾`;
+            document.getElementById("city-btn-label").textContent = currentCity.nombre.toUpperCase();
 
             if (resetRoute && !activeRideId) {
                 reverseSeq.origin++;
@@ -957,15 +1019,88 @@
                 showToast("Terminá o cancelá tu pedido actual antes de cambiar de localidad.");
                 return;
             }
-            renderCityModalList();
-            document.getElementById("city-modal").classList.remove("hidden");
+            openCityModal(!cityConfirmed);
         });
 
         document.getElementById("btn-close-city").addEventListener("click", () => {
+            if (!cityConfirmed) return;
             document.getElementById("city-modal").classList.add("hidden");
         });
         document.getElementById("city-modal").addEventListener("click", (e) => {
-            if (e.target.id === "city-modal") document.getElementById("city-modal").classList.add("hidden");
+            if (e.target.id === "city-modal" && cityConfirmed) {
+                document.getElementById("city-modal").classList.add("hidden");
+            }
+        });
+
+        document.getElementById("btn-gps-city").addEventListener("click", () => {
+            if (!navigator.geolocation) {
+                showToast("Tu navegador no soporta GPS. Elegí tu localidad de la lista.");
+                return;
+            }
+            const btn = document.getElementById("btn-gps-city");
+            const origText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = "🛰️ Detectando ubicación...";
+
+            navigator.geolocation.getCurrentPosition(
+                async (pos) => {
+                    const { latitude, longitude } = pos.coords;
+                    try {
+                        const url = `https://nominatim.openstreetmap.org/reverse?format=json&addressdetails=1&zoom=12&lat=${encodeURIComponent(latitude)}&lon=${encodeURIComponent(longitude)}`;
+                        const res = await fetch(url, { headers: { "Accept-Language": "es" } });
+                        const data = await res.json();
+                        const addr = (data && data.address) || {};
+                        const detectedName = addr.city || addr.town || addr.village || addr.municipality || addr.county || "";
+                        const detectedProv = addr.state || "Argentina";
+
+                        let chosenCity = null;
+                        if (detectedName) {
+                            const detectedId = normalizarIdCiudad(detectedName);
+                            chosenCity = availableCities.find((c) => c.id === detectedId) || {
+                                id: detectedId,
+                                nombre: detectedName,
+                                provincia: detectedProv,
+                                lat: latitude,
+                                lng: longitude
+                            };
+                        } else {
+                            let bestDist = Infinity;
+                            availableCities.forEach((c) => {
+                                const d = haversineKm(latitude, longitude, c.lat, c.lng);
+                                if (d < bestDist) {
+                                    bestDist = d;
+                                    chosenCity = c;
+                                }
+                            });
+                        }
+
+                        if (chosenCity) {
+                            if (!availableCities.some((c) => c.id === chosenCity.id)) {
+                                availableCities.push(chosenCity);
+                            }
+                            selectCity(chosenCity, true);
+                            applyPoint("origin", latitude, longitude, "Mi ubicación GPS");
+                            resolveAddressForPoint("origin", latitude, longitude, "Mi ubicación GPS");
+                            map.setView([latitude, longitude], 16);
+                            document.getElementById("city-modal").classList.add("hidden");
+                            showToast(`📍 Ubicado en ${chosenCity.nombre}`, "success");
+                        } else {
+                            showToast("No pudimos detectar tu localidad. Elegila de la lista.");
+                        }
+                    } catch {
+                        showToast("Error al detectar localidad. Elegila de la lista o buscala abajo.");
+                    } finally {
+                        btn.disabled = false;
+                        btn.textContent = origText;
+                    }
+                },
+                () => {
+                    btn.disabled = false;
+                    btn.textContent = origText;
+                    showToast("Activá el GPS o elegí tu localidad de la lista.");
+                },
+                { enableHighAccuracy: true, timeout: 9000 }
+            );
         });
 
         document.getElementById("city-list-grid").addEventListener("click", (e) => {
@@ -975,10 +1110,10 @@
             if (!found) return;
             selectCity(found, true);
             document.getElementById("city-modal").classList.add("hidden");
-            showToast(`📍 Localidad cambiada a ${found.nombre}`, "success");
+            showToast(`📍 Localidad seleccionada: ${found.nombre}`, "success");
         });
 
-        document.getElementById("btn-find-custom-city").addEventListener("click", async () => {
+        async function searchCustomCity() {
             const q = document.getElementById("custom-city-input").value.trim();
             if (!q) {
                 showToast("Escribí el nombre de tu localidad.");
@@ -1018,6 +1153,14 @@
             } finally {
                 btn.disabled = false;
                 btn.textContent = "Ubicar";
+            }
+        }
+
+        document.getElementById("btn-find-custom-city").addEventListener("click", searchCustomCity);
+        document.getElementById("custom-city-input").addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                searchCustomCity();
             }
         });
 
@@ -1102,7 +1245,7 @@
             const num = addr.house_number ? ` ${addr.house_number}` : "";
             const barrio = addr.suburb || addr.neighbourhood || addr.quarter || addr.town || addr.city || currentCity.nombre;
             const title = road ? `${road}${num}` : (item.display_name || "Ubicación").split(",")[0];
-            const sub = road ? `${barrio}, ${currentCity.provincia || "Misiones"}` : (item.display_name || "").split(",").slice(1, 3).join(",").trim();
+            const sub = road ? `${barrio}, ${currentCity.provincia || "Argentina"}` : (item.display_name || "").split(",").slice(1, 3).join(",").trim();
             return { title, sub };
         }
 
@@ -1157,7 +1300,7 @@
 
             try {
                 const viewbox = `${(currentCity.lng - 0.12).toFixed(4)},${(currentCity.lat + 0.10).toFixed(4)},${(currentCity.lng + 0.12).toFixed(4)},${(currentCity.lat - 0.10).toFixed(4)}`;
-                const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=5&countrycodes=ar&viewbox=${viewbox}&q=${encodeURIComponent(`${q}, ${currentCity.nombre}, ${currentCity.provincia || "Misiones"}`)}`;
+                const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=5&countrycodes=ar&viewbox=${viewbox}&q=${encodeURIComponent(`${q}, ${currentCity.nombre}, ${currentCity.provincia || "Argentina"}`)}`;
                 const res = await fetch(url, { headers: { "Accept-Language": "es" } });
                 const data = await res.json();
                 if (seq !== lastSearchSeq) return;
@@ -1858,6 +2001,8 @@
 
         if (activeRideId) {
             listenToActiveRide(activeRideId);
+        } else if (!cityConfirmed) {
+            openCityModal(true);
         }
     </script>
 </body>
