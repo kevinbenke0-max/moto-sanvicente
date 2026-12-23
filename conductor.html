@@ -1658,6 +1658,9 @@
                 return;
             }
 
+            const rideIdToCancel = currentRideId;
+            const reasonCode = selectedCancelReason.code;
+            const reasonTxt = selectedCancelReason.label;
             const note = document.getElementById("cancel-ride-note").value.trim();
             const confirmBtn = document.getElementById("btn-confirm-cancel");
             confirmBtn.disabled = true;
@@ -1668,17 +1671,20 @@
                 const payload = {
                     status: "cancelled",
                     cancelledBy: "driver",
-                    cancelReasonCode: selectedCancelReason.code,
-                    cancelReason: selectedCancelReason.label,
+                    cancelReasonCode: reasonCode,
+                    cancelReason: reasonTxt,
                     cancelledAt: Date.now()
                 };
                 if (note) payload.cancelNote = note;
 
-                await update(ref(db, `rides/${currentRideId}`), payload);
-                const reasonTxt = selectedCancelReason.label;
+                await update(ref(db, `rides/${rideIdToCancel}`), payload);
                 closeCancelRideModal();
+                if (currentRideId === rideIdToCancel) {
+                    clearDriverActiveRide();
+                } else {
+                    isCancellingOwnRide = false;
+                }
                 showToast(`❌ Viaje cancelado (${reasonTxt}).`, "success");
-                clearDriverActiveRide();
             } catch (err) {
                 console.error(err);
                 isCancellingOwnRide = false;
